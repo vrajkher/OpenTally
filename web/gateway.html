@@ -1,0 +1,3038 @@
+<!doctype html>
+<html lang="en-IN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Gateway of OpenTally</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        14px "Segoe UI",
+        sans-serif;
+      margin: 0;
+      color: #142631;
+      display: grid;
+      height: 100dvh;
+      grid-template-rows: 66px 24px 1fr 30px;
+      grid-template-columns: 1fr 156px;
+    }
+    header,
+    footer,
+    #bar {
+      grid-column: 1/-1;
+      display: flex;
+      align-items: center;
+    }
+    header {
+      background: #1e3030;
+      color: white;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+    header b {
+      font: bold italic 27px Georgia;
+    }
+    header div {
+      text-align: center;
+    }
+    button,
+    input,
+    a {
+      font: inherit;
+      color: inherit;
+      text-decoration: none;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 4px 10px;
+    }
+    button:hover,
+    a:hover {
+      background: #ffe5a2;
+      color: #102834;
+    }
+    header button,
+    header a {
+      padding: 4px 12px;
+    }
+    #go {
+      display: block;
+      margin: 3px auto;
+      background: #deefff;
+      color: #183852;
+      width: 270px;
+      text-align: center;
+      font-weight: 600;
+    }
+    #bar,
+    .title {
+      background: #337ba1;
+      color: white;
+      font-weight: 600;
+      padding: 2px 10px;
+    }
+    #bar {
+      justify-content: space-between;
+    }
+    #bar button {
+      padding: 0 6px;
+    }
+    aside,
+    footer {
+      background: #d5eaf8;
+      border: 1px solid #adc7d8;
+    }
+    aside button {
+      display: block;
+      width: 100%;
+      border-bottom: 2px solid white;
+      height: 34px;
+    }
+    footer button {
+      border-right: 2px solid white;
+      min-width: 110px;
+    }
+    strong {
+      color: #034b90;
+    }
+    main {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+    }
+    .home {
+      display: grid;
+      grid-template-columns: 48% 1fr;
+      height: 100%;
+    }
+    .company {
+      border-right: 1px solid #aab9c5;
+      padding: 24px;
+    }
+    .pair {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+    }
+    .caps {
+      font-size: 12px;
+      color: #526471;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .company .caps {
+      margin: 28px 0 8px;
+      border-bottom: 1px solid #aab9c5;
+      padding-bottom: 6px;
+    }
+    .menu {
+      align-self: center;
+      justify-self: center;
+      background: #e3f2fb;
+      border: 1px solid #6694b1;
+      width: min(295px, 98%);
+      padding-bottom: 18px;
+    }
+    .title {
+      text-align: center;
+    }
+    .menu button {
+      display: block;
+      width: 100%;
+      padding: 3px 0 3px 24%;
+    }
+    .menu .caps {
+      margin: 12px 0 3px 15%;
+    }
+    .menu strong {
+      display: inline-block;
+      width: 23px;
+    }
+    .active {
+      background: #ffc14f !important;
+      color: #13242c;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      padding: 4px 12px;
+      text-align: left;
+    }
+    th,
+    tfoot,
+    .band {
+      background: #e4f0f8;
+      font-weight: 600;
+      border-block: 1px solid #a3b7c4;
+    }
+    th {
+      position: sticky;
+      top: 0;
+    }
+    td {
+      border-right: 1px solid #e0e7eb;
+    }
+    tr[data-i] {
+      cursor: pointer;
+    }
+    tr[data-i]:hover {
+      background: #ffe5a2;
+    }
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .band {
+      padding: 8px 12px;
+    }
+    .sub {
+      padding-left: 35px;
+      color: #48606f;
+      font-size: 13px;
+    }
+    p {
+      padding: 0 14px;
+    }
+    .voucher {
+      background: #e0f2fc;
+      min-height: 100%;
+      padding-top: 12px;
+    }
+    .voucher table {
+      margin: 25px 0 55px;
+    }
+    .voucher td {
+      border-color: #bdd3e0;
+    }
+    dialog {
+      border: 1px solid #337ba1;
+      background: #e3f2fb;
+    }
+    input {
+      padding: 6px;
+      border: 1px solid #7ea5bd;
+    }
+    input:focus {
+      background: #fff3b4;
+    }
+    @media (max-width: 760px) {
+      body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr auto;
+      }
+      header,
+      footer {
+        flex-wrap: wrap;
+      }
+      aside {
+        display: none;
+      }
+      .home {
+        display: block;
+      }
+      .company {
+        padding: 10px;
+      }
+      .menu {
+        margin: 14px auto;
+      }
+      header b {
+        font-size: 18px;
+      }
+      #go {
+        width: auto;
+      }
+    }
+    #entry {
+      width: min(1150px, 97vw);
+      padding: 0;
+      background: #e3f2fb;
+      color: #142631;
+    }
+    #entry::backdrop {
+      background: #10252c66;
+    }
+    #entry .title {
+      align-items: center;
+    }
+    #entry fieldset {
+      border: 0;
+      padding: 14px;
+    }
+    #entry .fields {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin: 12px 0 22px;
+    }
+    #entry label {
+      flex: 1;
+      min-width: 155px;
+      font-weight: 600;
+    }
+    #entry input,
+    #entry select {
+      width: 100%;
+      border: 1px solid #9ab3c1;
+      padding: 5px;
+      font: inherit;
+      font-weight: 400;
+    }
+    #entry td {
+      padding: 3px;
+      min-width: 80px;
+    }
+    #entry td:first-child {
+      min-width: 160px;
+    }
+    #entry td:last-child {
+      min-width: 25px;
+    }
+    #entry input:focus,
+    #entry select:focus {
+      background: #fff4bc;
+    }
+    #entry .commands {
+      display: flex;
+      justify-content: end;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    #entry .commands button {
+      background: #c2deee;
+      padding: 8px 16px;
+      font-weight: 600;
+    }
+    #entry #accept {
+      background: #ffc14f;
+    }
+    #entry #review {
+      background: white;
+      padding: 12px;
+    }
+    #entry [hidden] {
+      display: none;
+    }
+    @media print {
+      body {
+        display: block;
+        height: auto;
+      }
+      header,
+      aside,
+      footer,
+      button,
+      #hint {
+        display: none !important;
+      }
+      main {
+        overflow: visible;
+      }
+      #bar,
+      .voucher,
+      .active {
+        background: white !important;
+        color: black !important;
+      }
+      #bar {
+        font-size: 16px;
+        padding-bottom: 16px;
+      }
+      tr {
+        break-inside: avoid;
+      }
+    }
+    #jump {
+      width: 350px;
+      padding: 0;
+    }
+    #jump input {
+      width: 100%;
+    }
+    #matches {
+      max-height: 60vh;
+      overflow: auto;
+      padding: 6px 0;
+    }
+    #matches button {
+      display: block;
+      width: 100%;
+      padding: 5px 15px;
+    }
+    #options select {
+      padding: 6px;
+      width: 100%;
+      font: inherit;
+    }
+    @media (min-width: 761px) {
+      body {
+        font:
+          clamp(14px, 1.04vw, 20px) Arial,
+          sans-serif;
+        color: #080808;
+        grid-template-columns: 1fr 10.5%;
+        grid-template-rows: 5.4vw 1.25em 1fr 1.9em;
+      }
+      header {
+        display: grid;
+        grid-template-columns: 11% 1fr;
+        align-items: center;
+        padding: 0 0.6vw;
+      }
+      header b {
+        font: italic bold 1.55vw Georgia;
+      }
+      header nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-right: 5vw;
+      }
+      header nav > * {
+        white-space: nowrap;
+        font-size: 1em;
+      }
+      header #go {
+        margin: 0;
+        width: auto;
+        padding: 0.23em 1em;
+        font-weight: 400;
+      }
+      header #finder {
+        display: block;
+        background: #e0effa;
+        color: #134f90;
+        margin: 0.3em 0 0.65em 16%;
+        width: 43%;
+        padding: 0.35em;
+      }
+      #bar {
+        grid-column: 1;
+        background: #88bee2;
+        color: #000;
+        font-size: 0.94em;
+        position: relative;
+      }
+      #name {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      aside {
+        grid-column: 2;
+        grid-row: 2/5;
+        overflow: auto;
+        background: #dff1fb;
+        padding: 0.2em;
+        border: 0;
+        border-left: 1px solid #8dbfe0;
+      }
+      aside button {
+        background: white;
+        border: 1px solid #cde0ee;
+        margin-bottom: 2px;
+        min-height: 1.65em;
+        height: auto;
+        padding: 0.16em 0.2em;
+      }
+      aside strong,
+      footer strong {
+        color: #398ad0;
+      }
+      footer {
+        grid-column: 1;
+        overflow: auto;
+        background: #b7dafa;
+        gap: 4px;
+        padding: 2px;
+        white-space: nowrap;
+      }
+      footer button {
+        background: white;
+        min-width: auto;
+        flex: 1;
+        border: 0;
+        padding: 0.23em;
+      }
+      .home {
+        grid-template-columns: 50% 50%;
+      }
+      .company {
+        padding: 3vw 1.7vw;
+      }
+      .company .caps {
+        color: #416aa4;
+        font-size: 0.85em;
+        border-block: 1px solid #90c7ef;
+        margin: 2.1em -1.7vw 1em;
+        padding: 0.35em 1.7vw;
+      }
+      .menu {
+        width: 66%;
+        max-height: 95%;
+        overflow: auto;
+        border: 1px solid #a4cdeb;
+        background: #e2f1fc;
+      }
+      .menu .title,
+      .title {
+        background: #2a67af;
+        font-weight: 400;
+        padding: 0.35em;
+      }
+      .menu .caps {
+        color: #477bad;
+        font-size: 0.8em;
+        margin: 1.6em 0 0.65em 30%;
+      }
+      .menu button {
+        padding: 0.09em 0 0.09em 30%;
+      }
+      .menu strong {
+        width: auto;
+      }
+      .active {
+        background: #ffc533 !important;
+        color: black;
+      }
+      main[data-page="day"] .band {
+        height: 3.2em;
+        background: white;
+        border: 0;
+        padding: 0.5em;
+      }
+      main[data-page="day"] th,
+      main[data-page="day"] td {
+        border: 0;
+        background: transparent;
+        padding: 0.12em 0.3em;
+      }
+      main[data-page="day"] th {
+        border-block: 1px solid #ccc;
+        position: static;
+      }
+      main[data-page="day"] tr[data-i] td:not(:first-child) {
+        font-weight: bold;
+      }
+      main[data-page="day"] td:first-child {
+        width: 6%;
+        white-space: nowrap;
+        text-align: right;
+      }
+      main[data-page="day"] td:nth-child(2) {
+        width: 46%;
+      }
+      main[data-page="day"] td:nth-child(4) {
+        text-align: center;
+      }
+      main[data-page="day"] tbody:before {
+        content: "";
+        display: table-row;
+        height: 1.2em;
+      }
+      main[data-page="day"] tfoot {
+        display: none;
+      }
+      main[data-page="day"] tr.marked {
+        background: #addef9;
+      }
+      main[data-page="day"] .selected {
+        box-shadow: inset 5px 0 #236eb3;
+      }
+    }
+    #master {
+      width: min(510px, 96%);
+      padding: 0;
+      background: #e3f2fc;
+      max-height: 92vh;
+      overflow: auto;
+    }
+    #master.wide {
+      width: min(1150px, 96%);
+      background: #fffaf4;
+    }
+    #master input,
+    #master select {
+      font: inherit;
+      padding: 5px;
+      border: 1px solid #90b4d0;
+      max-width: 100%;
+    }
+    #master input:focus,
+    #master select:focus {
+      background: #ffeab0;
+    }
+    #master form {
+      padding: 1em;
+    }
+    #master label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75em;
+      margin: 0.5em 0;
+    }
+    #master .fields {
+      display: flex;
+      gap: 0.8em;
+      flex-wrap: wrap;
+    }
+    #master .value,
+    #master .stockChange input {
+      width: 8em;
+      text-align: right;
+    }
+    #master #problem {
+      color: #952919;
+    }
+    #lookup,
+    #lists button {
+      display: block;
+      width: 100%;
+    }
+    #lists b {
+      display: block;
+      padding: 0.4em;
+    }
+    #lists button {
+      padding: 0.25em 1em;
+    }
+    #master::backdrop {
+      background: #22313a55;
+    }
+    #entry #useProfile {
+      width: auto;
+    }
+    #entry #auto {
+      background: #f8fcff;
+      border: 1px solid #89b0ce;
+      padding: 0.5em;
+    }
+    #auto .fields,
+    #entry .fields {
+      margin: 6px 0;
+    }
+    #entry .charge label {
+      min-width: 110px;
+    }
+    #entry #prior {
+      width: 240px;
+    }
+    #trade:not(.automatic) .gst-cell {
+      display: none;
+    }
+    #entry #review {
+      font-weight: 600;
+    }
+  </style>
+  <header>
+    <b>OpenTally</b>
+    <div>
+      <button id="finder" data-act="goto">
+        ⌕ Find details entered in masters and transactions. (Alt+F)
+      </button>
+      <nav>
+        <a href="/desk#data">K: Company</a
+        ><button data-act="chart">Y: Data</button
+        ><button id="go" data-act="goto">G: Go To</button
+        ><a href="/desk#data">O: Import</a
+        ><button data-act="export">E: Export</button
+        ><button data-act="print">P: Print</button
+        ><button data-act="more">Reports</button>
+      </nav>
+    </div>
+  </header>
+  <dialog id="master"><div id="masterContent"></div></dialog>
+  <div id="bar">
+    <span id="title"></span><span id="name"></span
+    ><button data-act="back" aria-label="Back">×</button>
+  </div>
+  <main>Opening books…</main>
+  <aside></aside>
+  <footer>
+    <button data-act="back"><strong>Esc</strong> Back</button
+    ><button data-act="enter"><strong>Enter</strong> Select</button
+    ><button data-act="home"><strong>G</strong> Gateway</button
+    ><button data-act="reload"><strong>R</strong> Refresh</button
+    ><span id="hint"></span>
+  </footer>
+  <dialog>
+    <form>
+      <b>Change Period</b>
+      <p>
+        From <input type="date" required id="from" /> to
+        <input type="date" required id="to" />
+      </p>
+      <button>Apply</button>
+    </form>
+  </dialog>
+  <dialog id="jump">
+    <div class="title">Go To</div>
+    <input
+      type="search"
+      placeholder="Find a report or voucher"
+      aria-label="Go To"
+      id="find"
+      autocomplete="off"
+    />
+    <div id="matches"></div>
+  </dialog>
+  <dialog id="options">
+    <form>
+      <div id="oneDay">Change Date <input id="oneDate" type="date" /></div>
+      <div id="dayFilters">
+        <b>Day Book · Filter</b>
+        <p>
+          <select id="vtype"></select
+          ><select id="vseries"></select>
+        </p>
+        <p>
+          <select id="vstatus">
+            <option value="">All statuses</option>
+            <option value="posted">Posted</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="optional">Optional</option>
+          </select>
+        </p>
+        <p>
+          <input
+            id="words"
+            placeholder="Ledger, item, reference, narration"
+            size="38"
+          />
+        </p>
+      </div>
+      <button class="active">Apply</button
+      ><button value="reset">Show full period</button>
+    </form>
+  </dialog>
+  <dialog id="entry">
+    <form id="trade">
+      <div class="title pair">
+        <b id="mode"></b><span id="company"></span
+        ><button type="button" id="close">Esc ×</button>
+      </div>
+      <fieldset>
+        <div class="fields">
+          <label>Date<input name="date" type="date" required /></label>
+          <label id="trade-series" hidden
+            >Series<select name="series" disabled></select></label
+          ><label id="trade-number" hidden
+            >Number<input name="number" maxlength="90"
+          /></label>
+          <label>Reference<input name="reference" maxlength="100" /></label>
+          <label
+            >Party / Cash / Bank<select name="party" required></select
+          ></label>
+          <label
+            ><span id="accountLabel"></span
+            ><select name="account" required></select
+          ></label>
+        </div>
+        <div style="overflow: auto">
+          <table>
+            <thead id="head"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <button type="button" id="add">+ Add line</button>
+        <datalist id="items"></datalist>
+        <div class="fields">
+          <label
+            ><input type="checkbox" id="useProfile" /> Calculate statutory
+            components</label
+          ><select id="prior" hidden></select>
+        </div>
+        <div id="auto" hidden></div>
+        <div class="fields">
+          <label
+            ><span id="percentLabel"></span
+            ><input name="percent" inputmode="decimal" value="0"
+          /></label>
+          <label
+            ><span id="taxLabel"></span
+            ><select name="tax"></select
+          ></label>
+          <label id="split"
+            >Second tax ledger (equal split)<select name="second"></select
+          ></label>
+        </div>
+        <div class="fields">
+          <label>Narration<input name="note" maxlength="500" /></label>
+          <label>Operator<input name="actor" required maxlength="100" /></label>
+          <label id="why"
+            >Reason for change<input name="reason" maxlength="500"
+          /></label>
+        </div>
+        <div id="calculated"></div>
+        <div id="review" class="band" role="status">
+          Enter to preview · Ctrl+A to accept
+        </div>
+        <div class="commands">
+          <button id="preview" type="submit">Preview</button
+          ><button id="accept" type="button">Ctrl+A Accept</button
+          ><button id="void" type="button">Alt+X Cancel voucher</button>
+        </div>
+      </fieldset>
+    </form>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s),
+      main = $("main"),
+      dialog = $("#from").closest("dialog");
+    const esc = (s) =>
+      String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    const sum = (rows, f) => rows.reduce((v, row) => v + BigInt(f(row)), 0n);
+    const fmt = (v) =>
+      v == null
+        ? "—"
+        : (v < 0 ? "-" : "") +
+          (BigInt(v < 0 ? -v : v) / 100n).toLocaleString("en-IN") +
+          "." +
+          String(BigInt(v < 0 ? -v : v) % 100n).padStart(2, "0");
+    const date = (d) =>
+      d
+        ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })
+        : "—";
+    const now = new Date(),
+      year = now.getFullYear() - (now.getMonth() < 3);
+    let from = year + "-04-01",
+      to = year + 1 + "-03-31",
+      book,
+      tb,
+      cost,
+      groups,
+      company,
+      actions = [],
+      expanded = false,
+      fifo = false,
+      seq = 0;
+    const stack = [{ page: "home", i: 0 }],
+      state = () => stack.at(-1);
+    const menu = [
+      ["Masters", "H", "Chart of Accounts", "chart"],
+
+      ["", "L", "Ledgers & Groups", "ledgers"],
+      ["Transactions", "V", "Vouchers", "entry"],
+      ["", "K", "Day Book", "day"],
+      ["", "Y", "Payroll", "Payroll"],
+      ["Reports", "B", "Balance Sheet", "bs"],
+      ["", "P", "Profit & Loss A/c", "pl"],
+      ["", "T", "Trial Balance", "trial"],
+      ["", "S", "Stock Summary", "stock"],
+      ["", "D", "Duties & Taxes", "taxes"],
+      ["", "W", "Payroll Register", "payroll"],
+      ["", "C", "Cost Centres", "cost"],
+      ["", "A", "Bank Reconciliation", "bank"],
+      ["", "M", "Display More Reports", "more"],
+      ["Company", "I", "Import Data", "data"],
+    ];
+    const keys = { F4: "contra", F5: "payment", F6: "receipt", F7: "journal" };
+    async function get(path) {
+      const res = await fetch("/api/" + path, { cache: "no-store" });
+      if (!res.ok) throw Error(await res.text());
+      return res.json();
+    }
+    async function load() {
+      book = null;
+      actions = [];
+      main.textContent = "Opening books…";
+      const id = ++seq,
+        q = "?from=" + from + "&to=" + to;
+      try {
+        const result = await Promise.all(
+          [
+            "settings",
+            "workbook" + q,
+            "reports/trial-balance" + q,
+            "reports/cost-centres" + q,
+            "groups",
+          ].map(get),
+        );
+        if (id !== seq) return;
+        [company, book, tb, cost, groups] = result;
+        $("#name").textContent = company.company_name;
+        stack.length = 1;
+        render();
+      } catch (e) {
+        if (id === seq) {
+          book = null;
+          main.textContent = e.message + " • R to retry";
+        }
+      }
+    }
+    function select(i) {
+      const n = actions.length;
+      if (!n) return;
+      main.querySelector(".active")?.classList.remove("active");
+      state().i = (i + n) % n;
+      const row = main.querySelector('[data-i="' + state().i + '"]');
+      row.classList.add("active");
+      row.scrollIntoView({ block: "nearest" });
+    }
+    const jump = $("#jump"),
+      find = $("#find");
+    const destinations = [
+      ...menu.map((m) => [m[2], m[3]]),
+      ...Object.entries(keys).map(([k, v]) => [
+        v[0].toUpperCase() + v.slice(1),
+        k,
+      ]),
+      ["Statutory Calculations", "statutory"],
+      ["Sales", "Sales"],
+      ["Purchase", "Purchase"],
+      ["Accounting Reports", "reports"],
+    ];
+    function search() {
+      const hits = destinations.filter(([label]) =>
+        label.toLowerCase().includes(find.value.trim().toLowerCase()),
+      );
+      const list = $("#matches");
+      list.replaceChildren();
+      for (const [label, action] of hits) {
+        const b = document.createElement("button");
+        b.textContent = label;
+        if (!list.children.length) b.className = "active";
+        b.onclick = () => {
+          jump.close();
+          act(action);
+        };
+        list.append(b);
+      }
+      if (!hits.length) list.textContent = "No matches";
+    }
+    find.oninput = search;
+    jump.onkeydown = (e) => {
+      e.stopPropagation();
+      const b = $("#matches .active");
+      if (!b) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        b.click();
+      }
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const next =
+          (e.key === "ArrowUp"
+            ? b.previousElementSibling
+            : b.nextElementSibling) || b;
+        b.classList.remove("active");
+        next.classList.add("active");
+        next.scrollIntoView({ block: "nearest" });
+      }
+    };
+    const modal = $("#master"),
+      pane = $("#masterContent"),
+      defaultFooter = $("footer").innerHTML;
+    const shortDate = (d) =>
+      d ? date(d).replace(/ (\w+) \d\d(\d\d)$/, "-$1-$2") : "";
+    const currentDay = () => book.docs.at(-1)?.date || from;
+    const kinds = [
+      "Payment",
+      "Receipt",
+      "Contra",
+      "Journal",
+      "Sales",
+      "Purchase",
+      "Payroll",
+    ];
+    const val = (v) => fmt(v).replaceAll(",", "");
+    const safe = (s) => esc(s).replaceAll('"', "&quot;");
+    function showPane(title, html, wide = false) {
+      modal.className = wide ? "wide" : "";
+      pane.innerHTML =
+        '<div class="title pair"><b>' +
+        esc(title) +
+        '</b><button type="button" onclick="this.closest(\'dialog\').close()">Esc ×</button></div>' +
+        html +
+        '<p id="problem" role="alert"></p>';
+      if (!modal.open) modal.showModal();
+      pane.querySelector("input,select,button.pick")?.focus();
+    }
+    async function post(path, body) {
+      const res = await fetch("/api/" + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        let reason = msg;
+        try {
+          reason = JSON.parse(msg).error;
+        } catch {}
+        throw Error(reason);
+      }
+      return res.json();
+    }
+    const masters = [
+      ["Accounting Masters", "Groups", "groups"],
+      ["", "Ledgers", "ledgers"],
+      ["", "Voucher Types", "series"],
+      ["", "Cost Categories", "categories"],
+      ["", "Cost Centres", "cost"],
+      ["Inventory Masters", "Stock Items", "stock"],
+      ["", "Units", "units"],
+      ["", "Godowns", "godowns"],
+      ["Payroll Masters", "Employees", "employees"],
+      ["", "Pay Heads", "heads"],
+    ];
+    const more = [
+      ["Accounting", "Trial Balance", "trial"],
+      ["", "Day Book", "day"],
+      ["", "Cash Flow", "flow"],
+      ["", "Account Books", "ledgers"],
+      ["", "Statements of Accounts", "reports"],
+      ["Inventory", "Inventory Books", "stock"],
+      ["", "Statements of Inventory", "godowns"],
+      ["Statutory", "Duties & Taxes", "taxes"],
+      ["", "Statutory Calculations", "statutory"],
+      ["Payroll", "Payroll Reports", "payroll"],
+      ["Exception", "Exception Reports", "exceptions"],
+      ["", "Analysis & Verification", "audit"],
+      ["", "Quit", "back"],
+    ];
+    function chart() {
+      showPane(
+        "Chart of Accounts",
+        '<input id="lookup" placeholder="Select a master"><div class="title">List of Masters</div><div id="lists"></div>',
+      );
+      const input = $("#lookup");
+      input.oninput = () => {
+        $("#lists").innerHTML = masters
+          .map(
+            ([section, label, key]) =>
+              (section ? "<b>" + section + "</b>" : "") +
+              (label.toLowerCase().includes(input.value.toLowerCase())
+                ? '<button class="pick" data-route="' +
+                  key +
+                  '">' +
+                  label +
+                  "</button>"
+                : ""),
+          )
+          .join("");
+        $("#lists button")?.classList.add("active");
+      };
+      input.oninput();
+      $("#lists").onclick = (e) => {
+        if (e.target.dataset.route) {
+          modal.close();
+          act(e.target.dataset.route);
+        }
+      };
+      input.onkeydown = (e) => {
+        const b = $("#lists .active");
+        if (!b) return;
+        if (e.key === "Enter") {
+          b.click();
+          e.preventDefault();
+        }
+        if (e.key.startsWith("Arrow")) {
+          const all = [...pane.querySelectorAll(".pick")],
+            n = all.indexOf(b) + (e.key === "ArrowDown" ? 1 : -1);
+          b.classList.remove("active");
+          all[(n + all.length) % all.length].classList.add("active");
+          e.preventDefault();
+        }
+      };
+    }
+    async function series() {
+      showPane(
+        "Voucher Types · Numbering",
+        '<form id="rules"><label>Voucher type<select name="kind">' +
+          kinds.map((k) => "<option>" + k + "</option>").join("") +
+          '</select></label><label>Existing series<select id="existing"></select></label><label>Series<input name="series" required></label><label>Method<select name="mode"><option value="automatic">Automatic</option><option value="manual">Manual</option><option value="override">Automatic with override</option></select></label><label>Restart<select name="reset"><option value="never">Never</option><option value="year">Financial year · April</option><option value="month">Monthly</option></select></label><label>Starting number<input type="number" min="1" name="start" required></label><label>Numeric width<input type="number" min="0" max="15" name="width" required></label><label>Prefix<input name="prefix"></label><label>Suffix<input name="suffix"></label><p>{FY} uses the April start year. {YYYY} and {MM} use the voucher date.</p><button class="active">Accept</button></form>',
+      );
+      const f = $("#rules"),
+        k = f.elements.kind;
+      const existing = $("#existing");
+      k.onchange = async () => {
+        existing.replaceChildren();
+        await refreshSeries();
+      };
+      existing.onchange = () => {
+        if (existing.value) return refreshSeries();
+        f.elements.series.value = "";
+        f.elements.series.focus();
+      };
+      async function refreshSeries() {
+        const kind = k.value;
+        const chosen = existing.value;
+        const p = await get(
+          "series?kind=" +
+            kind +
+            "&date=" +
+            currentDay() +
+            "&series=" +
+            encodeURIComponent(chosen),
+        );
+        existing.replaceChildren(
+          ...p.names.map((n) => new Option(n, n)),
+          new Option("New series…", ""),
+        );
+        existing.value = chosen || p.rule?.series || "";
+        if (kind !== k.value) return;
+        for (const [name, value] of Object.entries(
+          p.rule || {
+            series: "Default",
+            prefix: "",
+            suffix: "",
+            width: 0,
+            start: 1,
+            mode: "automatic",
+            reset: "never",
+          },
+        ))
+          f.elements[name].value = value;
+      }
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(f));
+        data.start = +data.start;
+        data.width = +data.width;
+        try {
+          await post("series", data);
+          modal.close();
+          $("#hint").textContent = "Numbering saved · " + data.kind;
+        } catch (err) {
+          $("#problem").textContent = err.message;
+        }
+      };
+      await k.onchange();
+    }
+    async function alter(d, action = "alter") {
+      if (!d || (d.status === "cancelled" && d.action !== "source override"))
+        return;
+      const v = await get("vouchers/" + d.id);
+      if (v.revision !== d.revision)
+        return alert("Voucher changed. Refresh Day Book.");
+      const items = d.splits.filter((s) => s.milli != null);
+      const money = (x) =>
+        '<input class="value" required inputmode="decimal" value="' +
+        val(x) +
+        '">';
+      const rows = v.postings
+        .map(
+          (l) =>
+            '<tr class="changeLine"><td>' +
+            esc(l.side) +
+            "</td><td><select>" +
+            tb.rows
+              .map(
+                (r) =>
+                  '<option value="' +
+                  r.ledger_id +
+                  '" ' +
+                  (l.ledger_id === r.ledger_id ? "selected" : "") +
+                  ">" +
+                  esc(r.ledger) +
+                  "</option>",
+              )
+              .join("") +
+            "</select></td><td>" +
+            money(l.amount_paise) +
+            "</td><td>" +
+            l.allocations
+              .map((a) => esc(a.centre) + " " + money(a.amount_paise))
+              .join(" ") +
+            "</td></tr>",
+        )
+        .join("");
+      const inventory = items
+        .map(
+          (i) =>
+            '<tr class="stockChange"><td colspan="2">' +
+            esc(i.label) +
+            '</td><td><input required value="' +
+            Math.abs(i.milli) / 1000 +
+            '"></td><td>' +
+            money(i.amount) +
+            "</td></tr>",
+        )
+        .join("");
+      showPane(
+        d.type + " · No. " + d.code + " · Revision " + d.revision,
+        '<form id="change"><div class="fields"><label>Action<select name="action"><option value="alter">Alter / Post</option><option value="optional">Optional</option><option value="duplicate">Duplicate</option><option value="cancel">Cancel</option></select></label><label>Date<input name="date" type="date" required value="' +
+          d.date +
+          '"></label><label>Reference<input name="reference" value="' +
+          safe(v.reference) +
+          '"></label><label hidden>New number<input name="number"></label></div><table><thead><tr>' +
+          cells(
+            ["Dr / Cr", "Particulars", "Amount", "Cost allocations"],
+            0,
+            "th",
+          ) +
+          "</tr></thead><tbody>" +
+          rows +
+          (items.length
+            ? "<tr>" +
+              cells(
+                ["Stock item", "", "Quantity", "Value before tax"],
+                0,
+                "th",
+              ) +
+              "</tr>" +
+              inventory
+            : "") +
+          '</tbody></table><p id="balance"></p><div class="fields"><label>Narration<input name="note" value="' +
+          safe(v.narration) +
+          '"></label><label>Operator<input name="actor" required></label><label>Reason<input name="reason" required></label></div><p>OpenTally only · source GUID ' +
+          esc(d.guid) +
+          '</p><button class="active">Ctrl+A Accept</button></form>',
+        true,
+      );
+      const f = $("#change"),
+        a = f.elements.action;
+      if (d.imported && d.action === "source override") {
+        if (d.status === "cancelled") {
+          a.replaceChildren();
+          action = "restore";
+        }
+        a.add(new Option("Restore last imported revision", "restore"));
+      }
+      a.value = action;
+      const lines = [...f.querySelectorAll(".changeLine")];
+      f.oninput = () => {
+        f.elements.number.parentElement.hidden = a.value !== "duplicate";
+        const sums = [0n, 0n];
+        lines.forEach((r, i) => {
+          const x = r.querySelector("input").value;
+          if (/^\d+(\.\d{1,2})?$/.test(x))
+            sums[v.postings[i].side === "debit" ? 0 : 1] +=
+              BigInt(x.split(".")[0]) * 100n +
+              BigInt((x.split(".")[1] || "").padEnd(2, "0"));
+        });
+        $("#balance").textContent =
+          "Debit " +
+          fmt(sums[0]) +
+          "   ·   Credit " +
+          fmt(sums[1]) +
+          "   ·   Difference " +
+          fmt(sums[0] - sums[1]);
+      };
+      f.oninput();
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        if (f.busy) return;
+        if (
+          a.value === "restore" &&
+          !confirm(
+            "Restore the last imported revision and retain the local edits in history?",
+          )
+        )
+          return;
+        if (
+          a.value === "cancel" &&
+          !confirm("Cancel " + d.type + " " + d.code + "?")
+        )
+          return;
+        f.busy = true;
+        const body = {
+          ...Object.fromEntries(new FormData(f)),
+          company: company.company_name,
+          guid: d.guid,
+          expected_revision: d.revision,
+          request_id: crypto.randomUUID(),
+          lines: lines.map((r) => ({
+            ledger_id: +r.querySelector("select").value,
+            amount: r.querySelector("input").value,
+            allocations: [...r.querySelectorAll("input")]
+              .slice(1)
+              .map((x) => x.value),
+          })),
+          items: [...f.querySelectorAll(".stockChange")].map((r) => ({
+            qty: r.querySelector("input").value,
+            amount: r.querySelector(".value").value,
+          })),
+        };
+        try {
+          const result = await post("vouchers/" + d.id + "/alter", body);
+          modal.close();
+          if (body.date < from || body.date > to) {
+            from = body.date;
+            to = body.date;
+          }
+          await load();
+          act("day");
+          state().date = result.date || body.date;
+          render();
+          const idx = visibleDocs.findIndex((x) => x.id === result.id);
+          if (idx >= 0) select(idx);
+          $("#hint").textContent =
+            "Saved · " + result.code + " · revision " + result.revision;
+        } catch (err) {
+          $("#problem").textContent = err.message;
+        } finally {
+          f.busy = false;
+        }
+      };
+    }
+    modal.onkeydown = (e) => {
+      e.stopPropagation();
+      if (e.ctrlKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        pane.querySelector("form")?.requestSubmit();
+      }
+    };
+    function directory(page) {
+      const payroll = book.docs.filter(
+        (d) => d.type === "Payroll" && d.status === "posted",
+      );
+      if (page === "groups")
+        return table(
+          ["Group", "Under"],
+          groups
+            .map((g) =>
+              tr(
+                [
+                  g.name,
+                  groups.find((x) => x.id === g.parent_id)?.name || "Primary",
+                ],
+                0,
+                () => act("group", g.name),
+              ),
+            )
+            .join(""),
+        );
+      if (page === "group")
+        return table(
+          ["Ledger", "Group"],
+          tb.rows
+            .filter((r) => hierarchy(r.group).includes(state().arg))
+            .map((r) =>
+              tr([r.ledger, r.group], 0, () => act("ledger", r.ledger)),
+            )
+            .join(""),
+        );
+      if (page === "godowns")
+        return table(
+          ["Godown", "Item", "Batch", "Closing Quantity"],
+          book.lots
+            .map((l) =>
+              tr([l.location, l.item, l.batch, l.qty + " " + l.unit], 1),
+            )
+            .join(""),
+          1,
+        );
+      if (page === "flow") {
+        const cash = tb.rows.filter(
+          (r) =>
+            r.ledger === "Cash" ||
+            r.ledger === "Bank" ||
+            hierarchy(r.group).some((g) =>
+              ["Cash-in-Hand", "Bank Accounts"].includes(g),
+            ),
+        );
+        return table(
+          ["Account", "Debits", "Credits", "Net change"],
+          cash
+            .map((r) =>
+              tr(
+                [
+                  r.ledger,
+                  fmt(r.debit_paise),
+                  fmt(r.credit_paise),
+                  fmt(BigInt(r.debit_paise) - BigInt(r.credit_paise)),
+                ],
+                3,
+                () => act("ledger", r.ledger),
+              ),
+            )
+            .join(""),
+          3,
+        );
+      }
+      if (page === "audit" || page === "exceptions")
+        return table(
+          ["Date", "Type", "No.", "Status", "Revision", "Action"],
+          book.docs
+            .filter(
+              (d) =>
+                page === "audit" ||
+                d.status !== "posted" ||
+                d.action === "source override",
+            )
+            .map((d) =>
+              tr(
+                [date(d.date), d.type, d.code, d.status, d.revision, d.action],
+                0,
+                () => act("detail", d),
+              ),
+            )
+            .join(""),
+        );
+      const values =
+        page === "units"
+          ? book.stock.map((s) => s.unit)
+          : page === "categories"
+            ? cost.map((c) => c.category)
+            : page === "employees"
+              ? payroll.flatMap((d) => d.splits.map((s) => s.label))
+              : payroll.flatMap((d) =>
+                  d.lines
+                    .filter((l) => l.side === "debit")
+                    .map((l) => l.ledger),
+                );
+      return table(["Name"], [...new Set(values)].map((x) => tr([x])).join(""));
+    }
+    function tools4(a) {
+      const st = state(),
+        d = visibleDocs[st.i];
+      if (a === "select" && d) {
+        (st.marked ??= new Set()).has(d.id)
+          ? st.marked.delete(d.id)
+          : st.marked.add(d.id);
+        render();
+      }
+      if (a === "remove" && d) {
+        (st.removed ??= []).push(d.id);
+        st.i = Math.max(0, st.i - 1);
+        render();
+      }
+      if (a === "restore") {
+        st.removed?.pop();
+        render();
+      }
+      if (a === "duplicate" && d) {
+        if (d.form) {
+          openEntry(d.type, d);
+          editing = null;
+          $("#mode").textContent = d.type + " · Duplicate";
+          $("#void").hidden = $("#why").hidden = true;
+          field("reason").required = false;
+        } else alter(d, "duplicate");
+      }
+      if (a === "saveview") {
+        localStorage.setItem(
+          "day:" + company.company_name,
+          JSON.stringify({
+            series: st.series,
+            type: st.type,
+            status: st.status,
+            query: st.query,
+            date: st.date,
+            columnar: st.columnar,
+          }),
+        );
+        $("#hint").textContent = "View saved";
+      }
+      if (a === "view") {
+        const saved = localStorage.getItem("day:" + company.company_name);
+        if (saved) {
+          Object.assign(st, JSON.parse(saved));
+          render();
+        } else dayOptions("filter");
+      }
+      if (a === "column") {
+        st.columnar = !st.columnar;
+        render();
+      }
+      if (a === "export") {
+        const selected = visibleDocs.filter(
+          (d) => !st.marked?.size || st.marked.has(d.id),
+        );
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob(
+            [JSON.stringify(st.page === "day" ? selected : book.docs, null, 2)],
+            { type: "application/json" },
+          ),
+        );
+        link.download = "OpenTally-vouchers.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      }
+    }
+    function dayRail() {
+      const buttons = [
+        ["F2", "Date", "date"],
+        ["F3", "Company", "data"],
+        ["F4", "Voucher Type", "filter"],
+        ["Alt+F2", "Period", "period"],
+        ["F8", "Columnar", "column"],
+        ["Alt+F5", expanded ? "Condensed" : "Detailed", "expand"],
+        ["B", "Basis of Values", "filter"],
+        ["H", "Change View", "view"],
+        ["J", "Exception Reports", "exceptions"],
+        ["L", "Save View", "saveview"],
+        ["F", "Apply Filter", "filter"],
+        ["E", "Export", "export"],
+        ["F12", "Configure", "filter"],
+      ];
+      const row = ([k, l, a]) =>
+        '<button data-act="' +
+        a +
+        '"><strong>' +
+        k +
+        ":</strong> " +
+        l +
+        "</button>";
+      $("aside").innerHTML = buttons.map(row).join("");
+      $("footer").innerHTML =
+        [
+          ["Q", "Quit", "back"],
+          ["Enter", "Alter", "edit"],
+          ["Space", "Select", "select"],
+          ["A", "Add Vch", "entry"],
+          ["2", "Duplicate Vch", "duplicate"],
+          ["X", "Cancel Vch", "void"],
+          ["R", "Remove Line", "remove"],
+          ["U", "Restore Line", "restore"],
+        ]
+          .map(row)
+          .join("") + '<span id="hint"></span>';
+      for (const el of main.querySelectorAll("[data-i]"))
+        if (state().marked?.has(visibleDocs[el.dataset.i]?.id))
+          el.classList.add("marked", "selected");
+    }
+    function dayAction(e) {
+      if (state().page !== "day" || e.ctrlKey || e.metaKey) return false;
+      const a = {
+        " ": "select",
+        a: "entry",
+        q: "back",
+        r: "remove",
+        u: "restore",
+        2: "duplicate",
+        f: "filter",
+        b: "filter",
+        h: "view",
+        l: "saveview",
+        j: "exceptions",
+        F8: "column",
+        F3: "data",
+      }[e.key];
+      if (a) {
+        e.preventDefault();
+        act(a);
+        return true;
+      }
+      return false;
+    }
+
+    function act(a, arg) {
+      if (
+        [
+          "select",
+          "remove",
+          "restore",
+          "duplicate",
+          "saveview",
+          "view",
+          "column",
+          "export",
+        ].includes(a)
+      )
+        return tools4(a);
+      if (a === "chart") return chart();
+      if (a === "series") return series();
+      if (a === "goto" && document.activeElement?.id === "finder") {
+        act("day");
+        state().date = "";
+        render();
+        dayOptions("filter");
+        $("#words").focus();
+        return;
+      }
+      if (a === "goto") {
+        find.value = "";
+        search();
+        jump.showModal();
+        find.focus();
+        return;
+      }
+      if (a === "reports") return location.assign("/desk#reports");
+      if (a === "print") return window.print();
+      if (a === "reload") return load();
+      if (!book) return;
+      if (a === "enter") return actions[state().i]?.();
+      if (a === "period") {
+        $("#from").value = from;
+        $("#to").value = to;
+        dialog.showModal();
+        return;
+      }
+      if (["Sales", "Purchase", "Payroll"].includes(a)) return openEntry(a);
+      if (a === "edit" || a === "void") return editDay(a === "void");
+      if (a === "date" || a === "filter") return dayOptions(a);
+      if (keys[a]) return location.assign("/desk?kind=" + keys[a] + "#entry");
+      if (["bank", "entry", "data", "register"].includes(a))
+        return location.assign("/desk#" + a);
+      if (a === "back") {
+        if (stack.length > 1) stack.pop();
+      } else if (a === "home") stack.length = 1;
+      else if (a === "expand") expanded = !expanded;
+      else if (a === "method") fifo = !fifo;
+      else
+        stack.push({
+          page: a,
+          arg,
+          i: 0,
+          date: a === "day" ? currentDay() : "",
+        });
+      render();
+    }
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      if ($("#from").value > $("#to").value)
+        return alert("Check the date range");
+      from = $("#from").value;
+      to = $("#to").value;
+      const dayOpen = state().page === "day";
+      dialog.close();
+      load().then(() => {
+        if (dayOpen && book) {
+          act("day");
+          state().date = "";
+          render();
+        }
+      });
+    };
+    document.onclick = (e) => {
+      const b = e.target.closest("[data-act],[data-i]");
+      if (!b) return;
+      if (b.dataset.act) act(b.dataset.act);
+      else {
+        select(+b.dataset.i);
+        act("enter");
+      }
+    };
+    document.onkeydown = (e) => {
+      if (modal.open) return;
+      if (jump.open || $("#options").open || dialog.open) return;
+      if (
+        !editor.open &&
+        e.altKey &&
+        ["g", "f"].includes(e.key.toLowerCase())
+      ) {
+        e.preventDefault();
+        return act("goto");
+      }
+      if (editor.open) {
+        if (e.ctrlKey && e.key.toLowerCase() === "q") {
+          e.preventDefault();
+          if (!busy) editor.close();
+        }
+        return;
+      }
+      if (
+        e.altKey &&
+        e.key.toLowerCase() === "x" &&
+        ["detail", "day"].includes(state().page)
+      ) {
+        e.preventDefault();
+        return editDay(true);
+      }
+      if (dayAction(e)) return;
+      if (state().page === "day" && ["F2", "F4", "F12"].includes(e.key)) {
+        e.preventDefault();
+        return act(e.key === "F2" ? (e.altKey ? "period" : "date") : "filter");
+      }
+      if (e.ctrlKey && e.key === "F4") {
+        e.preventDefault();
+        return act("Payroll");
+      }
+      if (e.altKey && e.key.toLowerCase() === "p") {
+        e.preventDefault();
+        return window.print();
+      }
+      if (e.ctrlKey || e.metaKey) return;
+      const k = e.key;
+      if (e.altKey && k !== "F5") return;
+      let a = e.altKey
+        ? "expand"
+        : keys[k]
+          ? k
+          : {
+              Escape: "back",
+              Enter: "enter",
+              F2: "period",
+              F8: state().page === "stock" ? "method" : "Sales",
+              F9: "Purchase",
+              g: "home",
+              r: "reload",
+            }[k];
+      if (k === "ArrowDown" || k === "ArrowUp") {
+        e.preventDefault();
+        return select(state().i + (k === "ArrowUp" ? -1 : 1));
+      }
+      if (!a && state().page === "home")
+        a = menu.find((m) => m[1] === k.toUpperCase())?.[3];
+      if (a) {
+        e.preventDefault();
+        act(a);
+      }
+    };
+    function bind(fn) {
+      return fn ? ' data-i="' + (actions.push(fn) - 1) + '"' : "";
+    }
+    const cells = (values, n, tag = "td") =>
+      values
+        .map(
+          (v, i) =>
+            "<" +
+            tag +
+            (i >= values.length - n ? ' class="num"' : "") +
+            ">" +
+            esc(v) +
+            "</" +
+            tag +
+            ">",
+        )
+        .join("");
+    const tr = (values, n = 0, fn) =>
+      "<tr" + bind(fn) + ">" + cells(values, n) + "</tr>";
+    const table = (cols, rows, n = 0, total) =>
+      "<table><thead><tr>" +
+      cells(cols, n, "th") +
+      "</tr></thead><tbody>" +
+      (rows ||
+        '<tr><td colspan="' +
+          cols.length +
+          '">No entries in period</td></tr>') +
+      "</tbody>" +
+      (total ? "<tfoot>" + tr(total, n) + "</tfoot>" : "") +
+      "</table>";
+    const amounts = (l) => [
+      l.side === "debit" ? fmt(l.amount) : "",
+      l.side === "credit" ? fmt(l.amount) : "",
+    ];
+    const lineRow = (l) =>
+      tr([l.ledger, l.note, ...amounts(l)], 2, () => act("ledger", l.ledger));
+    function gateway() {
+      const last = book.docs.at(-1)?.date;
+      return (
+        '<div class="home"><div class="company"><div class="pair"><div>Current Period<br><b>' +
+        date(from) +
+        " to " +
+        date(to) +
+        "</b></div><div>Current Date<br><b>" +
+        shortDate(currentDay()) +
+        "</b></div></div>" +
+        '<div class="pair caps"><span>Name of Company</span>Last Entry</div><div class="pair"><b>' +
+        esc(company.company_name) +
+        "</b>" +
+        date(last) +
+        "</div></div>" +
+        '<div class="menu"><div class="title">' +
+        (state().page === "more"
+          ? "Display More Reports"
+          : "Gateway of OpenTally") +
+        "</div>" +
+        (state().page === "more"
+          ? more.map(([s, l, a]) => [s, "", l, a])
+          : menu
+        )
+          .map(
+            ([section, k, label, a]) =>
+              (section ? '<div class="caps">' + section + "</div>" : "") +
+              "<button" +
+              bind(() => act(a)) +
+              ">" +
+              (k && label.toLowerCase().includes(k.toLowerCase())
+                ? label.replace(
+                    new RegExp(k, "i"),
+                    (x) => "<strong>" + x.toUpperCase() + "</strong>",
+                  )
+                : label) +
+              "</button>",
+          )
+          .join("") +
+        "</div></div>"
+      );
+    }
+    let visibleDocs = [];
+    function day(ledger) {
+      const st = state(),
+        type = st.type || "",
+        status = st.status || "",
+        query = (st.query || "").toLowerCase();
+      let dr = 0n,
+        cr = 0n,
+        rows = "";
+      visibleDocs = [];
+      const opening = ledger
+        ? tb.rows.find((l) => l.ledger === ledger)?.opening_paise
+        : null;
+      let balance = opening == null ? null : BigInt(opening);
+      const signed = (v) =>
+        v == null ? "—" : fmt(v < 0 ? -v : v) + (v < 0 ? " Cr" : " Dr");
+      if (ledger)
+        rows += tr(["", "Opening Balance", "", "", "", "", signed(balance)], 3);
+      for (const d of book.docs) {
+        if (!ledger && st.removed?.includes(d.id)) continue;
+        if (
+          !ledger &&
+          ((type && d.type !== type) ||
+            (st.series && (d.series || "Default") !== st.series) ||
+            (status && status !== d.status) ||
+            (st.date && d.date !== st.date))
+        )
+          continue;
+        if (
+          !ledger &&
+          query &&
+          ![
+            d.note,
+            d.reference,
+            d.code,
+            d.type,
+            ...d.lines.flatMap((l) => [l.ledger, l.note]),
+            ...d.splits.map((s) => s.label),
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(query)
+        )
+          continue;
+        const lines = d.lines.filter((l) => !ledger || l.ledger === ledger);
+        if (ledger && (!lines.length || d.status !== "posted")) continue;
+        visibleDocs.push(d);
+        const party = ledger
+          ? d.lines.find((l) => l.ledger !== ledger)
+          : d.type === "Payroll"
+            ? lines.find((l) => l.side === "debit")
+            : (["receipt", "payment"].includes(d.kind)
+                ? lines.find(
+                    (l) => l.ledger_id !== d.cash && l.ledger !== "Cash",
+                  )
+                : null) || lines[0];
+        const particulars =
+          d.status === "cancelled"
+            ? "Cancelled"
+            : (party?.ledger || "") +
+              (d.status === "optional" ? " (Optional)" : "");
+        const amount = (side) =>
+          ledger
+            ? sum(
+                lines.filter((l) => l.side === side),
+                (l) => l.amount,
+              )
+            : party?.side === side
+              ? sum(
+                  lines.filter((l) => l.side === side),
+                  (l) => l.amount,
+                )
+              : 0n;
+        const debit = amount("debit"),
+          credit = amount("credit");
+        if (d.status === "posted") {
+          dr += debit;
+          cr += credit;
+          if (balance !== null) balance += debit - credit;
+        }
+        const values = [
+          shortDate(d.date),
+          particulars,
+          d.type,
+          d.code,
+          debit ? fmt(debit) : "",
+          credit ? fmt(credit) : "",
+        ];
+        if (!ledger && st.columnar)
+          values.splice(2, 0, d.series || "Default", d.reference, d.note);
+        if (ledger) values.push(signed(balance));
+        rows += tr(values, ledger ? 3 : 2, () =>
+          !ledger &&
+          d.imported &&
+          (d.status !== "cancelled" || d.action === "source override")
+            ? alter(d)
+            : act("detail", d),
+        );
+        if (expanded && d.status !== "cancelled") {
+          const sub = (label, a = "", b = "") =>
+            '<tr><td></td><td class="sub" colspan="3">' +
+            esc(label) +
+            "</td>" +
+            cells([a, b], 2) +
+            (ledger ? "<td></td>" : "") +
+            "</tr>";
+          for (const l of d.lines)
+            rows += sub(
+              l.ledger + (l.note ? " · " + l.note : ""),
+              ...amounts(l),
+            );
+          for (const s of d.splits)
+            rows += sub(
+              "↳ " + s.label + " · " + s.detail + " · ₹ " + fmt(s.amount),
+            );
+          if (d.reference || d.note)
+            rows += sub([d.reference, d.note].filter(Boolean).join(" · "));
+        }
+      }
+      const header = [
+        "Date",
+        "Particulars",
+        "Vch Type",
+        "Vch No.",
+        "Debit",
+        "Credit",
+      ];
+      if (!ledger) {
+        header[4] = "Debit Amount";
+        header[5] = "Credit Amount";
+        if (st.columnar)
+          header.splice(2, 0, "Series", "Reference", "Narration");
+      }
+      const totals = [
+        "",
+        ledger ? "Closing Balance" : "Displayed amounts",
+        "",
+        "",
+        fmt(dr),
+        fmt(cr),
+      ];
+      if (ledger) {
+        header.push("Balance");
+        totals.push(signed(balance));
+      }
+      return (
+        '<div class="band pair"><span>' +
+        esc(
+          ledger ||
+            [type || "Day Book", status, st.query].filter(Boolean).join(" · "),
+        ) +
+        "</span><span>" +
+        (st.date
+          ? "For " + shortDate(st.date)
+          : date(from) + " – " + date(to)) +
+        "</span></div>" +
+        table(header, rows, ledger ? 3 : 2, ledger ? totals : null)
+      );
+    }
+    function dayOptions(mode) {
+      const st = state(),
+        box = $("#options");
+      $("#oneDay").hidden = mode !== "date";
+      $("#dayFilters").hidden = mode === "date";
+      $("#oneDate").value = st.date || visibleDocs[st.i]?.date || to;
+      const select = $("#vtype");
+      select.replaceChildren(new Option("All voucher types", ""));
+      for (const t of new Set(book.docs.map((v) => v.type)))
+        select.add(new Option(t, t));
+      select.value = st.type || "";
+      const ser = $("#vseries");
+      ser.replaceChildren(
+        new Option("All series", ""),
+        ...[...new Set(book.docs.map((d) => d.series || "Default"))].map(
+          (n) => new Option(n, n),
+        ),
+      );
+      ser.value = st.series || "";
+      $("#vstatus").value = st.status || "";
+      $("#words").value = st.query || "";
+      box.showModal();
+      (mode === "date" ? $("#oneDate") : select).focus();
+    }
+    $("#options form").onsubmit = (e) => {
+      e.preventDefault();
+      const st = state();
+      if (e.submitter?.value === "reset")
+        Object.assign(st, {
+          date: "",
+          series: "",
+          type: "",
+          status: "",
+          query: "",
+        });
+      else if (!$("#oneDay").hidden) {
+        const d = $("#oneDate").value;
+        if (d && (d < from || d > to))
+          return alert("Change the period with Alt+F2 first.");
+        st.date = d;
+      } else
+        Object.assign(st, {
+          series: $("#vseries").value,
+          type: $("#vtype").value,
+          status: $("#vstatus").value,
+          query: $("#words").value.trim(),
+        });
+      st.i = 0;
+      $("#options").close();
+      render();
+    };
+    function editDay(cancel = false) {
+      const d =
+        state().page === "detail" ? state().arg : visibleDocs[state().i];
+      if (!d || d.status === "cancelled") return;
+      if (d.imported || (!d.form && d.kind === "other"))
+        return alter(d, cancel ? "cancel" : "alter");
+      if (d.form) {
+        openEntry(d.type, d);
+        if (cancel) field("reason").focus();
+        return;
+      }
+      location.assign(
+        "/desk?" + (cancel ? "cancel" : "edit") + "=" + d.id + "#entry",
+      );
+    }
+    function register(pay) {
+      let dr = 0n,
+        cr = 0n;
+      const rows = [];
+      for (const d of book.docs) {
+        if (d.status !== "posted") continue;
+        const f = d.form ? JSON.parse(d.form) : null;
+        const jump = () => act("detail", d);
+        if (pay) {
+          if (d.type !== "Payroll") continue;
+          const gross = sum(
+            d.lines.filter(
+              (l) =>
+                l.side === "debit" &&
+                (!f?.profile || l.ledger_id === f.account),
+            ),
+            (l) => l.amount,
+          );
+          const deduction = sum(
+            d.lines.filter(
+              (l) =>
+                l.side === "credit" &&
+                (f?.profile
+                  ? l.ledger_id !== f.party && !l.note.startsWith("Employer")
+                  : f?.tax === l.ledger_id),
+            ),
+            (l) => l.amount,
+          );
+          dr += gross;
+          cr += deduction;
+          rows.push(
+            tr(
+              [
+                date(d.date),
+                d.code,
+                d.splits.map((s) => s.label).join(", "),
+                fmt(gross),
+                fmt(deduction),
+                fmt(gross - deduction),
+              ],
+              3,
+              jump,
+            ),
+          );
+        } else {
+          for (const l of d.lines) {
+            const group = tb.rows.find(
+              (r) => r.ledger_id === l.ledger_id,
+            )?.group;
+            if (
+              !hierarchy(group).includes("Duties & Taxes") &&
+              !(f?.profile && d.type !== "Payroll" && l.note) &&
+              !(
+                f &&
+                d.type !== "Payroll" &&
+                [f.tax, f.second].includes(l.ledger_id)
+              )
+            )
+              continue;
+            if (l.side === "debit") dr += BigInt(l.amount);
+            else cr += BigInt(l.amount);
+            rows.push(
+              tr(
+                [date(d.date), d.type, d.code, l.ledger, ...amounts(l)],
+                2,
+                jump,
+              ),
+            );
+          }
+        }
+      }
+      return pay
+        ? table(
+            [
+              "Date",
+              "Voucher",
+              "Employees",
+              "Gross",
+              "Recorded deductions",
+              "Net",
+            ],
+            rows.join(""),
+            3,
+            ["Total", "", "", fmt(dr), fmt(cr), fmt(dr - cr)],
+          ) +
+            "<p>Imported payroll assumes gross pay unless a separate deduction is recorded in an OpenTally form.</p>"
+        : table(
+            ["Date", "Type", "Voucher", "Ledger", "Debit", "Credit"],
+            rows.join(""),
+            2,
+            ["Total", "", "", "", fmt(dr), fmt(cr)],
+          ) +
+            "<p>Ledger movements only. Includes tax ledgers selected on invoices. No filing or eligibility determination.</p>";
+    }
+    function sourceDetails(d) {
+      if (!d.form) return "";
+      const f = JSON.parse(d.form),
+        pay = f.kind === "Payroll";
+      return (
+        "<p>Reference &nbsp; " +
+        esc(f.reference) +
+        " &nbsp; · &nbsp; " +
+        (pay ? "Deduction" : "Tax") +
+        " " +
+        esc(f.percent || "0") +
+        "%</p>" +
+        table(
+          pay
+            ? ["Employee", "Paid days", "Period days", "Salary"]
+            : ["Item", "Godown", "Batch", "Quantity", "Rate"],
+          f.rows
+            .map((r) =>
+              tr(
+                pay
+                  ? [r.name, r.qty, r.divisor, r.rate]
+                  : [r.name, r.location, r.batch, r.qty + " " + r.unit, r.rate],
+                pay ? 3 : 2,
+              ),
+            )
+            .join(""),
+          pay ? 3 : 2,
+        )
+      );
+    }
+    function detail(d) {
+      const total = (side) =>
+        fmt(
+          sum(
+            d.lines.filter((l) => l.side === side),
+            (l) => l.amount,
+          ),
+        );
+      return (
+        '<div class="voucher"><div class="band pair"><span>' +
+        esc(d.type) +
+        " &nbsp; No. " +
+        esc(d.code) +
+        " &nbsp; " +
+        esc(d.status) +
+        "</span>" +
+        date(d.date) +
+        "</div>" +
+        table(
+          ["Particulars", "Line narration", "Debit", "Credit"],
+          d.lines.map(lineRow).join(""),
+          2,
+          ["Total", "", total("debit"), total("credit")],
+        ) +
+        (d.splits.length
+          ? table(
+              ["Item / Centre", "Quantity / Category", "Allocated value"],
+              d.splits
+                .map((s) => tr([s.label, s.detail, fmt(s.amount)], 1))
+                .join(""),
+              1,
+            )
+          : "") +
+        sourceDetails(d) +
+        (d.calculation ? calculationTable(calculationRows(d)) : "") +
+        "<p>Narration &nbsp; " +
+        esc(d.note) +
+        "</p><p>Revision " +
+        esc(d.revision) +
+        " · Change " +
+        esc(d.change) +
+        " · GUID " +
+        esc(d.guid) +
+        (d.imported ? " · Source alteration " + esc(d.alter) : "") +
+        "</p>" +
+        (d.status !== "cancelled"
+          ? '<button class="active" data-act="edit">Alter / Cancel voucher</button>'
+          : "") +
+        '<button data-act="print">Alt+P Print</button><button data-act="register">Open voucher register ↗</button></div>'
+      );
+    }
+    function hierarchy(name) {
+      const path = [];
+      let g = groups.find((x) => x.name === name);
+      while (g && !path.includes(g.name)) {
+        path.unshift(g.name);
+        g = groups.find((x) => x.id === g.parent_id);
+      }
+      return path;
+    }
+    function trial(masters) {
+      const cols = masters
+        ? ["Ledger", "Group hierarchy"]
+        : [
+            "Particulars",
+            "Opening (+Dr / −Cr)",
+            "Debit",
+            "Credit",
+            "Closing Dr",
+            "Closing Cr",
+          ];
+      const rows = tb.rows
+        .map((r) => {
+          const c = r.closing_paise;
+          return tr(
+            masters
+              ? [r.ledger, hierarchy(r.group).join(" › ") || "Ungrouped"]
+              : [
+                  r.ledger,
+                  fmt(r.opening_paise),
+                  fmt(r.debit_paise),
+                  fmt(r.credit_paise),
+                  c > 0 ? fmt(c) : "",
+                  c < 0 ? fmt(-BigInt(c)) : "",
+                ],
+            masters ? 0 : 5,
+            () => act("ledger", r.ledger),
+          );
+        })
+        .join("");
+      return (
+        table(
+          cols,
+          rows,
+          masters ? 0 : 5,
+          masters
+            ? null
+            : [
+                "Grand Total",
+                "",
+                fmt(tb.debit_paise),
+                fmt(tb.credit_paise),
+                fmt(tb.closing_debit_paise),
+                fmt(tb.closing_credit_paise),
+              ],
+        ) +
+        (tb.missing_openings
+          ? "<p>Missing opening balances · " + tb.missing_openings + "</p>"
+          : "")
+      );
+    }
+    function statement(pl) {
+      if (tb.missing_openings || BigInt(tb.opening_difference_paise))
+        return "<p>Check opening balances in Trial Balance.</p>";
+      const stock = sum(book.stock, (s) => s.average),
+        opening = sum(book.opening_stock, (s) => s.average);
+      let profit = pl ? stock - opening : stock,
+        assets = stock,
+        liabilities = 0n,
+        rows = "";
+      const pair = (label, v, fn) =>
+        tr([label, v > 0 ? fmt(v) : "", v < 0 ? fmt(-v) : ""], 2, fn);
+      for (const r of tb.rows) {
+        const root = hierarchy(r.group)[0],
+          v = BigInt(r.closing_paise),
+          change = BigInt(r.debit_paise) - BigInt(r.credit_paise);
+        if (!v && !change) continue;
+        const drill = () => act("ledger", r.ledger);
+        if (
+          [
+            "Sales Accounts",
+            "Purchase Accounts",
+            "Direct Expenses",
+            "Indirect Expenses",
+            "Direct Incomes",
+            "Indirect Incomes",
+          ].includes(root)
+        ) {
+          profit -= pl ? change : v;
+          if (pl) rows += pair(r.ledger, change, drill);
+        } else if (
+          [
+            "Current Assets",
+            "Fixed Assets",
+            "Investments",
+            "Current Liabilities",
+            "Capital Account",
+            "Loans (Liability)",
+          ].includes(root)
+        ) {
+          if (!pl) {
+            const asset = [
+              "Current Assets",
+              "Fixed Assets",
+              "Investments",
+            ].includes(root);
+            if (asset) assets += v;
+            else liabilities -= v;
+            rows += tr(
+              [r.ledger, asset ? "" : fmt(-v), asset ? fmt(v) : ""],
+              2,
+              drill,
+            );
+          }
+        } else
+          return (
+            "<p>Assign a supported primary group to " +
+            esc(r.ledger) +
+            " before preparing statements.</p>"
+          );
+      }
+      if (pl) {
+        rows +=
+          pair("Opening Stock", opening) +
+          pair("Closing Stock", -stock, () => act("stock"));
+        return table(["Particulars", "Expenses", "Income"], rows, 2, [
+          profit < 0 ? "Net Loss" : "Net Profit",
+          profit < 0 ? fmt(-profit) : "",
+          profit >= 0 ? fmt(profit) : "",
+        ]);
+      }
+      rows +=
+        tr(["Closing Stock", "", fmt(stock)], 2, () => act("stock")) +
+        tr(["Profit & Loss A/c", fmt(profit), ""], 2, () => act("pl"));
+      return table(["Particulars", "Liabilities", "Assets"], rows, 2, [
+        "Total",
+        fmt(liabilities + profit),
+        fmt(assets),
+      ]);
+    }
+    function render() {
+      $("footer").innerHTML = defaultFooter;
+      actions = [];
+      const { page, arg, i } = state();
+      main.dataset.page = page;
+      const name =
+        masters.concat(more).find((m) => m[2] === page)?.[1] ||
+        (page === "group" ? arg : "") ||
+        menu.find((m) => m[3] === page)?.[2] ||
+        {
+          home: "Gateway of OpenTally",
+          detail: "Accounting Voucher Display",
+          ledger: "Ledger Vouchers · " + arg,
+          lots: "Godowns & batches · " + arg?.item,
+        }[page];
+      $("#title").textContent = name;
+      $("#hint").textContent = "  " + date(from) + " – " + date(to);
+      $("aside").innerHTML = Object.entries({
+        F2: page === "day" ? "Date" : "Period",
+        ...(page === "day" ? { "Alt+F2": "Period", "Alt+X": "Cancel" } : {}),
+        F4: page === "day" ? "Voucher Type" : "Contra",
+        F5: "Payment",
+        F6: "Receipt",
+        F7: "Journal",
+        "Alt+P": "Print",
+        F8: page === "stock" ? "Valuation" : "Sales",
+        F9: "Purchase",
+        "Ctrl+F4": "Payroll",
+        ...(["day", "ledger"].includes(page)
+          ? { "Alt+F5": expanded ? "Condensed" : "Detailed" }
+          : {}),
+      })
+        .map(
+          ([k, v]) =>
+            '<button data-act="' +
+            ({
+              F2: page === "day" ? "date" : "period",
+              "Alt+F2": "period",
+              "Alt+X": "void",
+              F4: page === "day" ? "filter" : "F4",
+              F8: page === "stock" ? "method" : "Sales",
+              F9: "Purchase",
+              "Ctrl+F4": "Payroll",
+              "Alt+F5": "expand",
+              "Alt+P": "print",
+            }[k] || k) +
+            '"><strong>' +
+            k +
+            "</strong> " +
+            v +
+            "</button>",
+        )
+        .join("");
+      const method = fifo ? "fifo" : "average";
+      main.innerHTML = {
+        home: gateway,
+        more: gateway,
+        ...Object.fromEntries(
+          [
+            "group",
+            "groups",
+            "units",
+            "categories",
+            "employees",
+            "heads",
+            "flow",
+            "godowns",
+            "audit",
+            "exceptions",
+          ].map((k) => [k, () => directory(k)]),
+        ),
+        day: () => day(),
+        taxes: () => register(false),
+        statutory: statutoryReport,
+        payroll: () => register(true),
+        ledger: () => day(arg),
+        detail: () => detail(arg),
+        ledgers: () => trial(true),
+        trial: () => trial(false),
+        pl: () => statement(true),
+        bs: () => statement(false),
+        cost: () =>
+          table(
+            ["Category", "Cost Centre", "Debit", "Credit"],
+            cost
+              .map((c) =>
+                tr(
+                  [
+                    c.category,
+                    c.centre,
+                    fmt(c.debit_paise),
+                    fmt(c.credit_paise),
+                  ],
+                  2,
+                ),
+              )
+              .join(""),
+            2,
+            [
+              "Total",
+              "",
+              fmt(sum(cost, (c) => c.debit_paise)),
+              fmt(sum(cost, (c) => c.credit_paise)),
+            ],
+          ),
+        lots: () =>
+          table(
+            ["Godown", "Batch", "Quantity"],
+            book.lots
+              .filter((l) => l.item === arg.item && l.unit === arg.unit)
+              .map((l) =>
+                tr([l.location, l.batch || "—", l.qty + " " + arg.unit], 1),
+              )
+              .join(""),
+            1,
+          ),
+        stock: () =>
+          table(
+            [
+              "Stock Item",
+              "Closing Quantity",
+              fifo ? "FIFO · comparison" : "Average Cost",
+            ],
+            book.stock
+              .map((s) =>
+                tr([s.item, s.qty + " " + s.unit, fmt(s[method])], 2, () =>
+                  act("lots", s),
+                ),
+              )
+              .join(""),
+            2,
+            ["Total", "", fmt(sum(book.stock, (s) => s[method]))],
+          ) +
+          "<p>Enter opens godowns and batches. F8 switches valuation for this view. Statements use average cost.</p>",
+      }[page]();
+      if (page === "day") {
+        dayRail();
+        const h = main.querySelector("thead tr");
+        const labels = Array(h.children.length - 2)
+          .fill("")
+          .concat(["Inwards Qty", "Outwards Qty"]);
+        main
+          .querySelector("thead")
+          .insertAdjacentHTML(
+            "beforeend",
+            "<tr>" + cells(labels, 2, "th") + "</tr>",
+          );
+      }
+      main.scrollTop = 0;
+      select(i);
+    }
+    const editor = $("#entry"),
+      form = $("#trade"),
+      field = (n) => form.elements.namedItem(n);
+    let current,
+      editing,
+      busy = false,
+      request,
+      lastBody;
+    function row(data = {}) {
+      const pay = current === "Payroll";
+      const line = document.createElement("tr");
+      const cols = pay
+        ? ["name", "qty", "divisor", "rate"]
+        : ["name", "unit", "location", "batch", "qty", "rate", "gst"];
+      for (const k of cols) {
+        const td = line.insertCell(),
+          input = document.createElement("input");
+        input.dataset.col = k;
+        input.setAttribute("aria-label", k);
+        input.required = k !== "batch" && k !== "gst";
+        if (k === "gst") {
+          td.className = "gst-cell";
+          input.placeholder = "Default";
+        }
+        input.value =
+          data[k] ??
+          ({ location: "Main Location", qty: "1", divisor: "1" }[k] || "");
+        if (k === "name") {
+          input.setAttribute("list", "items");
+          input.onchange = () => {
+            const stock = book.stock.find((s) => s.item === input.value);
+            if (stock && !pay)
+              line.querySelector("[data-col=unit]").value = stock.unit;
+          };
+        }
+        if (["qty", "rate", "divisor"].includes(k)) input.inputMode = "decimal";
+        td.append(input);
+      }
+      line.insertCell().className = "num";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.title = "Remove line";
+      remove.onclick = () => {
+        if ($("#rows").children.length > 1) {
+          line.remove();
+          changed();
+        }
+      };
+      line.insertCell().append(remove);
+      $("#rows").append(line);
+    }
+    function changed() {
+      $("#review").textContent = "Unsaved · Enter to preview";
+      $("#calculated").replaceChildren();
+      for (const c of form.querySelectorAll("td.num")) c.textContent = "";
+    }
+    form.oninput = changed;
+    $("#add").onclick = () => {
+      row();
+      changed();
+      $("#rows tr:last-child input").focus();
+    };
+    $("#close").onclick = () => {
+      if (!busy) editor.close();
+    };
+    editor.oncancel = (e) => {
+      if (busy) e.preventDefault();
+    };
+    function profileSetup(pay, saved, opts) {
+      const controls = $("#auto"),
+        switcher = $("#useProfile");
+      const choices = pay
+        ? [
+            "Employee PF",
+            "Employee ESI",
+            "Employer PF",
+            "Employer ESI",
+            "Salary TDS",
+            "Professional tax",
+          ]
+        : [current === "Sales" ? "TCS" : "TDS"];
+      const previous = new Map();
+      for (const doc of book.docs) {
+        if (doc.type !== current || !doc.form || doc.status !== "posted")
+          continue;
+        const previousForm = JSON.parse(doc.form);
+        if (previousForm.profile)
+          previous.set(previousForm.profile.name, previousForm);
+      }
+      const pick = $("#prior");
+      pick.replaceChildren(
+        new Option("New calculation", ""),
+        ...[...previous.keys()].map((n) => new Option(n, n)),
+      );
+      const input = (label, key, value = "", type = "text") =>
+        "<label>" +
+        label +
+        '<input type="' +
+        type +
+        '" data-key="' +
+        key +
+        '" value="' +
+        safe(value) +
+        '"></label>';
+      const ledger = (label, key) =>
+        "<label>" +
+        label +
+        '<select data-key="' +
+        key +
+        '"><option value="">Select ledger</option>' +
+        opts +
+        "</select></label>";
+      function component(c = {}) {
+        const div = document.createElement("div");
+        div.className = "fields charge";
+        div.innerHTML =
+          '<label>Component<select data-key="category">' +
+          choices.map((v) => "<option>" + v + "</option>").join("") +
+          "</select></label>" +
+          input("Rate %", "rate") +
+          input("Minimum base ₹", "threshold", "0") +
+          input("Base cap ₹", "ceiling") +
+          ledger("Payable", "ledger") +
+          ledger("Employer expense", "expense") +
+          '<button type="button">Remove</button>';
+        for (const el of div.querySelectorAll("[data-key]"))
+          if (c[el.dataset.key] != null) el.value = c[el.dataset.key];
+        const category = div.querySelector("select");
+        category.onchange = () =>
+          (div.querySelector("[data-key=expense]").parentElement.hidden =
+            !category.value.startsWith("Employer"));
+        category.onchange();
+        div.querySelector("button").onclick = () => {
+          div.remove();
+          changed();
+        };
+        $("#charges").append(div);
+      }
+      function renderProfile(p = {}) {
+        controls.innerHTML =
+          '<div class="fields">' +
+          input("Profile name", "name", p.name || "") +
+          input("Effective from", "effective", p.effective || from, "date") +
+          input("Through", "through", p.through || "", "date") +
+          "</div>" +
+          (pay
+            ? ""
+            : '<div class="fields"><label>GST basis<select data-key="route"><option value="domestic">Domestic · by state codes</option><option value="igst">Explicit IGST</option><option value="split">Explicit central + local</option></select></label>' +
+              input("Supplier state code", "supplier", p.supplier) +
+              input("Place of supply code", "destination", p.destination) +
+              ledger("IGST", "igst") +
+              ledger("CGST", "cgst") +
+              ledger("SGST / UTGST", "local") +
+              "</div>") +
+          '<div id="charges"></div><button type="button" id="addCharge">+ Add ' +
+          (pay ? "deduction or contribution" : choices[0]) +
+          "</button><p>Test calculations only. Percentages use " +
+          (pay ? "each employee’s gross pay" : "the invoice value before tax") +
+          ". The minimum and cap apply per voucher. Leave cap blank for no cap.</p>";
+        for (const el of controls.querySelectorAll("select[data-key]"))
+          if (p[el.dataset.key] != null) el.value = p[el.dataset.key];
+        for (const c of p.rules || []) component(c);
+        $("#addCharge").onclick = () => {
+          component();
+          changed();
+        };
+      }
+      pick.onchange = () => {
+        const source = previous.get(pick.value);
+        renderProfile(source?.profile);
+        if (source) field("percent").value = source.percent;
+        changed();
+      };
+      renderProfile(saved.profile);
+      switcher.checked = !!saved.profile;
+      switcher.onchange = () => {
+        const on = switcher.checked;
+        controls.hidden = !on;
+        pick.hidden = !on;
+        field("tax").parentElement.hidden = on;
+        $("#split").hidden = pay || on;
+        field("percent").parentElement.hidden = pay && on;
+        form.classList.toggle("automatic", on);
+        changed();
+      };
+      switcher.onchange();
+    }
+    function readProfile() {
+      const data = {
+        supplier: "",
+        destination: "",
+        route: "domestic",
+        igst: null,
+        cgst: null,
+        local: null,
+        rules: [],
+      };
+      const read = (el) =>
+        ["ledger", "expense", "cgst", "igst", "local"].includes(el.dataset.key)
+          ? Number(el.value) || null
+          : el.value.trim();
+      for (const el of $("#auto").querySelectorAll("[data-key]"))
+        if (!el.closest(".charge")) data[el.dataset.key] = read(el);
+      for (const c of $("#charges").children) {
+        const r = {};
+        for (const el of c.querySelectorAll("[data-key]"))
+          r[el.dataset.key] = read(el);
+        if (!r.category.startsWith("Employer")) r.expense = null;
+        data.rules.push(r);
+      }
+      return data;
+    }
+    function calculationRows(d) {
+      if (!d.calculation || d.status !== "posted") return [];
+      return JSON.parse(d.calculation).map((x) => ({ d, ...x }));
+    }
+    function calculationTable(items) {
+      const rows = items
+        .map((x) =>
+          tr(
+            [
+              date(x.d.date),
+              x.d.type + " " + x.d.code,
+              x.name,
+              x.component,
+              fmt(x.basis),
+              fmt(x.bps) + "%",
+              fmt(x.amount),
+            ],
+            3,
+            () => act("detail", x.d),
+          ),
+        )
+        .join("");
+      return table(
+        [
+          "Date",
+          "Voucher",
+          "Item / Employee",
+          "Component",
+          "Basis",
+          "Rate",
+          "Amount",
+        ],
+        rows,
+        3,
+      );
+    }
+    function statutoryReport() {
+      const rows = book.docs.flatMap(calculationRows),
+        totals = new Map();
+      for (const x of rows) {
+        const key = x.d.type + " · " + x.component;
+        totals.set(key, (totals.get(key) || 0n) + BigInt(x.amount));
+      }
+      return (
+        '<div class="band">Calculated statutory components · posted profiles only</div>' +
+        table(
+          ["Type and component", "Amount"],
+          [...totals].map(([k, v]) => tr([k, fmt(v)], 1)).join(""),
+          1,
+        ) +
+        calculationTable(rows) +
+        "<p>Manual and imported tax postings remain in Duties &amp; Taxes. This worksheet is for review only.</p>"
+      );
+    }
+    function openEntry(kind, d) {
+      current = kind;
+      editing = d;
+      const pay = kind === "Payroll",
+        saved = d ? JSON.parse(d.form) : {};
+      form.reset();
+      request = null;
+      lastBody = null;
+      $("#mode").textContent =
+        kind + (d ? " Alteration · No. " + d.code : " Voucher Creation");
+      $("#company").textContent = company.company_name;
+      $("#accountLabel").textContent = pay ? "Pay head" : kind + " ledger";
+      $("#percentLabel").textContent = pay ? "Deduction %" : "Tax % (combined)";
+      $("#taxLabel").textContent = pay ? "Deduction payable" : "Tax ledger";
+      $("#split").hidden = pay;
+      $("#void").hidden = $("#why").hidden = !d;
+      field("reason").required = !!d;
+      const opts = tb.rows
+        .map(
+          (l) =>
+            '<option value="' +
+            l.ledger_id +
+            '">' +
+            esc(l.ledger) +
+            "</option>",
+        )
+        .join("");
+      for (const k of ["party", "account", "tax", "second"])
+        field(k).innerHTML = '<option value="">—</option>' + opts;
+      field("date").value = currentDay();
+      if (field("date").value < from || field("date").value > to)
+        field("date").value = from;
+      field("party").value =
+        tb.rows.find((l) => l.ledger === "Cash")?.ledger_id || "";
+      field("account").value =
+        tb.rows.find(
+          (l) => l.group === (pay ? "Direct Expenses" : kind + " Accounts"),
+        )?.ledger_id || "";
+      for (const k of [
+        "party",
+        "account",
+        "tax",
+        "second",
+        "date",
+        "reference",
+        "note",
+        "percent",
+        "actor",
+      ]) {
+        if (saved[k] != null) field(k).value = saved[k];
+      }
+      field("reason").value = "";
+      profileSetup(pay, saved, opts);
+      $("#head").innerHTML =
+        "<tr>" +
+        cells(
+          pay
+            ? [
+                "Employee",
+                "Paid days",
+                "Period days",
+                "Period salary",
+                "Gross",
+                "",
+              ]
+            : [
+                "Stock Item",
+                "Unit",
+                "Godown",
+                "Batch",
+                "Quantity",
+                "Rate",
+                "GST %",
+                "Amount",
+                "",
+              ],
+          2,
+          "th",
+        ) +
+        "</tr>";
+      if (!pay) $("#head tr").children[6].classList.add("gst-cell");
+      $("#items").replaceChildren();
+      for (const name of new Set(
+        pay ? cost.map((c) => c.centre) : book.stock.map((s) => s.item),
+      )) {
+        const o = document.createElement("option");
+        o.value = name;
+        $("#items").append(o);
+      }
+      $("#rows").replaceChildren();
+      (saved.rows || [{}]).forEach(row);
+      changed();
+      editor.showModal();
+      field("date").focus();
+      const seriesPick = field("series");
+      seriesPick.replaceChildren();
+      seriesPick.onchange = () => {
+        field("number").value = "";
+        field("date").onchange();
+      };
+      field("date").onchange = async () => {
+        if (!field("date").value) return;
+        const requested = current + field("date").value + seriesPick.value;
+        const p = await get(
+          "series?kind=" +
+            current +
+            "&date=" +
+            field("date").value +
+            "&series=" +
+            encodeURIComponent(seriesPick.value),
+        );
+        if (requested !== current + field("date").value + seriesPick.value)
+          return;
+        seriesPick.replaceChildren(...p.names.map((n) => new Option(n, n)));
+        if (p.rule) seriesPick.value = p.rule.series;
+        seriesPick.disabled = !!editing || !p.names.length;
+        $("#trade-series").hidden = seriesPick.disabled;
+        const allowed = !editing && p.rule && p.rule.mode !== "automatic";
+        $("#trade-number").hidden = !allowed;
+        field("number").disabled = !allowed;
+        field("number").required = !!allowed && p.rule.mode === "manual";
+        field("number").placeholder = p.number || "Required";
+        if (!editing && p.rule)
+          $("#mode").textContent = current + " · No. " + p.number;
+      };
+      field("date").onchange();
+    }
+    async function submitEntry(commit, cancel = false) {
+      if (busy || !form.reportValidity()) return;
+      if (
+        cancel &&
+        !confirm(
+          "Cancel " +
+            current +
+            " No. " +
+            editing.code +
+            " and reverse its effects?",
+        )
+      )
+        return;
+      const body = {
+        ...Object.fromEntries(new FormData(form)),
+        kind: current,
+        company: company.company_name,
+        id: editing?.id ?? null,
+        expected_revision: editing?.revision ?? null,
+        cancel,
+        commit,
+        rows: [...$("#rows").children].map((r) =>
+          Object.fromEntries(
+            [...r.querySelectorAll("input")].map((x) => [
+              x.dataset.col,
+              x.value,
+            ]),
+          ),
+        ),
+      };
+      for (const k of ["party", "account", "tax", "second"])
+        body[k] = Number(body[k]) || null;
+      for (const r of body.rows) {
+        for (const k of ["batch", "location", "unit", "divisor"]) r[k] ??= "";
+      }
+      if ($("#useProfile").checked) {
+        body.profile = readProfile();
+        body.tax = null;
+        body.second = null;
+        if (current === "Payroll") body.percent = "0";
+      } else {
+        for (const r of body.rows) delete r.gst;
+      }
+      if (cancel) {
+        const original = JSON.parse(editing.form);
+        Object.assign(body, original, {
+          id: editing.id,
+          expected_revision: editing.revision,
+          actor: field("actor").value,
+          reason: field("reason").value,
+          cancel: true,
+          commit: true,
+        });
+        delete body.request_id;
+      }
+      const signature = JSON.stringify(body);
+      if (signature !== lastBody) {
+        request = crypto.randomUUID();
+        lastBody = signature;
+      }
+      body.request_id = request;
+      const focused = document.activeElement;
+      busy = true;
+      form.querySelector("fieldset").disabled = true;
+      try {
+        const res = await fetch("/api/entry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const result = await res.json();
+        if (!res.ok) throw Error(result.error || "Unable to save");
+        if (commit) {
+          editor.close();
+          if (body.date < from || body.date > to) {
+            from = body.date;
+            to = body.date;
+          }
+          await load();
+          if (book) {
+            act("day");
+            state().date = body.date;
+            render();
+            const index = visibleDocs.findIndex((v) => v.id === result.id);
+            if (index >= 0) select(index);
+            $("#hint").textContent =
+              " · " +
+              current +
+              " " +
+              (cancel ? "cancelled" : "saved") +
+              " · revision " +
+              result.revision;
+          }
+        } else {
+          result.details.forEach(
+            (x, i) =>
+              ($("#rows").children[i].querySelector(".num").textContent = fmt(
+                x.amount,
+              )),
+          );
+          $("#calculated").innerHTML = result.breakdown.length
+            ? table(
+                ["Item / Employee", "Component", "Basis", "Rate", "Amount"],
+                result.breakdown
+                  .map((x) =>
+                    tr(
+                      [
+                        x.name,
+                        x.component,
+                        fmt(x.basis),
+                        fmt(x.bps) + "%",
+                        fmt(x.amount),
+                      ],
+                      3,
+                    ),
+                  )
+                  .join(""),
+                3,
+              )
+            : "";
+          $("#review").textContent =
+            "Preview · No. " +
+            result.code +
+            "   |   Gross " +
+            fmt(result.gross) +
+            (current === "Payroll"
+              ? "   −   Deduction "
+              : "   ·   Net adjustment ") +
+            fmt(result.extra) +
+            "   |   Net ₹ " +
+            fmt(result.net);
+        }
+      } catch (e) {
+        $("#review").textContent = e.message;
+      } finally {
+        busy = false;
+        form.querySelector("fieldset").disabled = false;
+        if (editor.open) focused?.focus();
+      }
+    }
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      submitEntry(false);
+    };
+    $("#accept").onclick = () => submitEntry(true);
+    $("#void").onclick = () => submitEntry(true, true);
+    document.addEventListener("keydown", (e) => {
+      if (!editor.open) return;
+      if (e.ctrlKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        submitEntry(true);
+      }
+      if (editing && e.altKey && e.key.toLowerCase() === "x") {
+        e.preventDefault();
+        submitEntry(true, true);
+      }
+      if (e.key === "Enter" && e.target.tagName !== "BUTTON") {
+        e.preventDefault();
+        submitEntry(false);
+      }
+    });
+    window.addEventListener("hashchange", () => location.reload());
+    load().then(() => {
+      if (!book) return;
+      const action = location.hash.slice(1);
+      if (action === "goto") return act("goto");
+      if (
+        [
+          "chart",
+          "more",
+          "series",
+          "Sales",
+          "Purchase",
+          "Payroll",
+          "day",
+          "trial",
+          "bs",
+          "pl",
+          "stock",
+          "cost",
+          "taxes",
+          "statutory",
+          "payroll",
+          "ledgers",
+        ].includes(action)
+      )
+        act(action);
+    });
+  </script>
+</html>

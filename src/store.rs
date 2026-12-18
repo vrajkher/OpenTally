@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 const PAGE_SIZE: u32 = 25;
-const MAX_POSTING_LINES: usize = 50;
+
 const REGISTER_FILTER: &str = "
     WHERE ($1::VARCHAR IS NULL OR kind = $1)
       AND ($2::DATE IS NULL OR voucher_date >= $2)
@@ -100,6 +100,8 @@ pub struct Ledger {
 
 #[derive(Deserialize)]
 pub struct NewVoucher {
+    number: Option<String>,
+    series: Option<String>,
     pub(crate) request_id: String,
     date: String,
     #[serde(default)]
@@ -134,7 +136,7 @@ struct CashVoucher {
 }
 
 #[derive(Deserialize)]
-struct NewPosting {
+pub(crate) struct NewPosting {
     ledger_id: i64,
     side: PostingSide,
     amount: String,
@@ -316,6 +318,32 @@ impl Store {
             tx.execute_batch(include_str!("migrate_v1.sql"))?;
             tx.execute("INSERT INTO schema_migrations VALUES (1)", [])?;
         }
+        let has_inventory: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM schema_migrations WHERE version = 2)",
+            [],
+            |row| row.get(0),
+        )?;
+        if !has_inventory {
+            tx.execute_batch(include_str!("migrate_v2.sql"))?;
+            tx.execute("INSERT INTO schema_migrations VALUES (2)", [])?;
+        }
+        let has_events: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM schema_migrations WHERE version = 3)",
+            [], |row| row.get(0),
+        )?;
+        if !has_events {
+            tx.execute_batch(include_str!("migrate_v3.sql"))?;
+            tx.execute("INSERT INTO schema_migrations VALUES (3)", [])?;
+        }
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS number_rules(kind VARCHAR PRIMARY KEY,settings VARCHAR NOT NULL)")?;
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS statutory_calculations(
+            voucher_id BIGINT, revision INTEGER, breakdown VARCHAR NOT NULL,
+            PRIMARY KEY(voucher_id,revision),
+            FOREIGN KEY(voucher_id,revision) REFERENCES voucher_revisions(voucher_id,revision));
+            CREATE TABLE IF NOT EXISTS named_series(
+            kind VARCHAR,name_key VARCHAR,settings VARCHAR NOT NULL,PRIMARY KEY(kind,name_key));
+            INSERT INTO named_series SELECT kind,lower(json_extract_string(settings,'$.series')),settings
+            FROM number_rules ON CONFLICT DO NOTHING;")?;
         tx.commit()?;
         Ok(Self { connection })
     }
@@ -403,14 +431,27 @@ impl Store {
         Ok(event)
     }
 
+    pub fn next_codes(&self) -> Result<serde_json::Value, StoreError> {
+        let mut result = serde_json::json!({});
+        for kind in [VoucherKind::Receipt,VoucherKind::Payment,VoucherKind::Contra,VoucherKind::Journal] {
+            result[kind.as_str()] = serde_json::json!(next_code(&self.connection,kind)?);
+        }
+        Ok(result)
+    }
+
     pub fn add_voucher(&mut self, entry: NewVoucher) -> Result<(Voucher, bool), StoreError> {
         let key = request_key(&entry.request_id)?;
         let tx = self.connection.transaction()?;
+        let manual=entry.number.clone();
+        let series=entry.series.clone().filter(|s|!s.is_empty());
         let (kind, mut revision) = prepare_local(&tx, entry)?;
-        let (kind_key, _, prefix) = kind.labels();
+        let (kind_key, _, _) = kind.labels();
         let existing = find_request(&tx, &key)?;
         if let Some((id, version, saved_kind)) = existing {
             let saved = read_revision(&tx, id, version)?;
+            if series.as_ref().is_some_and(|name|!name.eq_ignore_ascii_case(&saved.series)){return Err(StoreError::Conflict("Request series changed".into()))}
+            revision.series.clone_from(&saved.series);
+            if manual.as_deref().is_some_and(|v|!v.trim().is_empty() && v.trim()!=saved.code) {return Err(StoreError::Conflict("Request number changed".into()))}
             revision.code.clone_from(&saved.code);
             if saved_kind != kind_key || saved != revision {
                 return Err(StoreError::Conflict(
@@ -421,14 +462,17 @@ impl Store {
         }
 
         ensure_open(&tx, &revision.date)?;
-        let (id, number): (i64, i64) = tx.query_row(
+        if series.is_some() || crate::series::rule(&tx,&revision.type_name,None)?.is_some(){
+            (revision.code,revision.series)=crate::series::allocate(&tx,&revision.type_name,&revision.date,manual.as_deref(),false,series.as_deref())?;
+        }else{revision.code = next_code(&tx,kind)?;}
+        let (id, _number): (i64, i64) = tx.query_row(
             "INSERT INTO book_vouchers (kind, local_number)
              SELECT ?, COALESCE(MAX(local_number), 0) + 1 FROM book_vouchers WHERE kind = ?
              RETURNING id, local_number",
             params![kind_key, kind_key],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )?;
-        revision.code = format!("{prefix}-{number:06}");
+
         save_revision(
             &tx,
             id,
@@ -460,6 +504,9 @@ impl Store {
                 "The voucher has changed. Reopen it and check its current status.".into(),
             ));
         }
+        if current.kind == "other" && current.source_guid.is_none() {
+            return Err(StoreError::Conflict("Open this voucher in Gateway > Day Book to alter or cancel it.".into()));
+        }
         if current.source_guid.is_some() {
             return Err(StoreError::Conflict(
                 "Import the updated source voucher to revise an imported entry.".into(),
@@ -482,11 +529,14 @@ impl Store {
                 ));
             }
             ensure_open(&tx, &updated.date)?;
+            crate::series::check_move(&tx,id,&revision.type_name,&revision.series,&revision.code,&updated.date)?;
+            updated.series=revision.series;
             updated.code = revision.code;
             revision = updated;
             (Some(key), "edited")
         } else {
             revision.status = "cancelled".into();
+            revision.postings.clear();
             (None, "cancelled")
         };
         save_revision(
@@ -556,7 +606,7 @@ impl Store {
     }
 }
 
-fn request_key(value: &str) -> Result<String, StoreError> {
+pub(crate) fn request_key(value: &str) -> Result<String, StoreError> {
     Uuid::parse_str(value)
         .map(|key| key.to_string())
         .map_err(|_| StoreError::Invalid("Invalid voucher request ID.".into()))
@@ -676,20 +726,31 @@ fn prepare_local(
     ))
 }
 
+// Default numeric series in source-linked books includes cancelled numbers.
+fn next_code(db:&Connection,kind:VoucherKind) -> Result<String,StoreError> {
+    let (key,name,prefix)=kind.labels();
+    let linked:bool=db.query_row("SELECT source_company IS NOT NULL FROM book_settings WHERE id=1",[],|r|r.get(0))?;
+    if linked {
+        let n:i64=db.query_row("SELECT COALESCE(MAX(TRY_CAST(code AS BIGINT)),0)+1
+            FROM current_vouchers WHERE lower(type_name)=lower(?) AND lower(series) IN ('','default')",
+            [name],|r|r.get(0))?;
+        return Ok(n.to_string());
+    }
+    let n:i64=db.query_row("SELECT COALESCE(MAX(local_number),0)+1 FROM book_vouchers WHERE kind=?",
+        [key],|r|r.get(0))?;
+    Ok(format!("{prefix}-{n:06}"))
+}
+
 fn is_liquid(kind: Option<&str>) -> bool {
     matches!(kind, Some("cash" | "bank"))
 }
 
-fn prepare_compound(
+pub(crate) fn prepare_compound(
     connection: &Connection,
     kind: VoucherKind,
     entries: Vec<NewPosting>,
 ) -> Result<(Option<i64>, Vec<Posting>), StoreError> {
-    if !(2..=MAX_POSTING_LINES).contains(&entries.len()) {
-        return Err(StoreError::Invalid(format!(
-            "Enter 2 to {MAX_POSTING_LINES} posting lines."
-        )));
-    }
+    if entries.len()<2 {return Err(StoreError::Invalid("Enter at least two posting lines.".into()))}
     let mut liquid = HashSet::new();
     let mut debit_ledgers = HashSet::new();
     let mut credit_ledgers = HashSet::new();
@@ -726,10 +787,18 @@ fn prepare_compound(
                 })
             })
             .collect::<Result<Vec<_>, StoreError>>()?;
+        let amount = parse_amount(&entry.amount)?;
+        let mut totals = std::collections::HashMap::<String, i128>::new();
+        for allocation in &allocations {
+            *totals.entry(allocation.category.trim().to_lowercase()).or_default() += i128::from(allocation.amount);
+        }
+        if totals.values().any(|total| *total != i128::from(amount)) {
+            return Err(StoreError::Invalid(format!("Each cost category must allocate the full amount on line {}", index+1)));
+        }
         postings.push(Posting {
             ledger_id: entry.ledger_id,
             side: entry.side,
-            amount: parse_amount(&entry.amount)?,
+            amount,
             narration: validated_text(&entry.narration, "Line narration", 500)?.into(),
             allocations,
         });
@@ -753,6 +822,10 @@ fn prepare_compound(
 pub(crate) fn validate_postings(postings: &[Posting], status: &str) -> Result<i128, StoreError> {
     if postings.is_empty() && status == "cancelled" {
         return Ok(0);
+    }
+    // DuckDB stores the one-based posting and allocation ordinals as INTEGER.
+    if i32::try_from(postings.len()).is_err() || postings.iter().any(|p|i32::try_from(p.allocations.len()).is_err()) {
+        return Err(StoreError::Invalid("Line number exceeds the database integer range".into()));
     }
     if postings.len() < 2 {
         return Err(StoreError::Invalid(
@@ -797,7 +870,7 @@ pub(crate) fn save_revision(
     doc: &Revision,
     audit: Audit<'_>,
 ) -> Result<(), StoreError> {
-    let total = validate_postings(&doc.postings, &doc.status)?;
+    let total = if doc.postings.is_empty() && (crate::lab::NON_GL.contains(&doc.type_name.as_str()) || doc.type_name=="Attendance"){0}else{validate_postings(&doc.postings, &doc.status)?};
     tx.execute(
         "INSERT INTO voucher_revisions
          (voucher_id, revision, request_key, source_revision, code, type_name, series, voucher_date,
@@ -822,6 +895,12 @@ pub(crate) fn save_revision(
             audit.reason
         ],
     )?;
+    if version==1 {
+        tx.execute("INSERT INTO voucher_identity SELECT id,coalesce(source_guid,uuid()::VARCHAR)
+                    FROM book_vouchers WHERE id=?", [id])?;
+    }
+    tx.execute("INSERT INTO voucher_events SELECT ?,?,COALESCE(MAX(change_id),0)+1 FROM voucher_events",
+               params![id,version])?;
     let mut insert = tx.prepare(
         "INSERT INTO posting_lines (voucher_id, revision, line_no, ledger_id, side, amount_paise, narration)
          VALUES (?, ?, ?, ?, ?, ?, ?)"
@@ -1117,6 +1196,7 @@ mod tests {
 
     fn payment(bank: i64, conveyance: i64, request_suffix: u8, amount: &str) -> NewVoucher {
         NewVoucher {
+            series:None,number:None,
             request_id: format!("7c1d9589-3efd-4872-ac82-{request_suffix:012}"),
             date: "2026-11-18".into(),
             reference: "Conveyance".into(),

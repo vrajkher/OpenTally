@@ -1,6 +1,6 @@
 # OpenTally
 
-OpenTally is a local accounting app built with Rust and DuckDB. It runs in your browser and stores one INR company per DuckDB file. You can use it on its own or connect ChatGPT and Claude to the same books through MCP.
+OpenTally is a local accounting app built with Rust and DuckDB. It includes a browser app, a native Windows app and a command-line interface. You can use it on its own or connect ChatGPT and Claude to the same books through MCP.
 
 ## Features
 
@@ -11,19 +11,27 @@ OpenTally is a local accounting app built with Rust and DuckDB. It runs in your 
 - **Book controls** with voucher revision history and period closing. Editing or cancelling a local voucher records the operator and reason.
 - **ChatGPT and Claude** integration with 25 MCP tools, including reports, import previews, voucher posting and bank reconciliation. Write tools are off by default.
 
-## Install and run
+## Windows desktop and Kiri
+
+The Windows desktop uses a multi-line debit and credit grid. Change the voucher type while entering a draft, then press Ctrl+A to save. Day Book supports voucher alterations and revision history. See the [Windows guide](WINDOWS-REA.md) and [Kiri test guide](KIRI-REA.md) for setup and test instructions. The repository includes a synthetic test book in fixtures/book100000.json.
+
+## Install and run the browser app
 
 1. Install Git and [Rust 1.90 or newer](https://www.rust-lang.org/tools/install).
 2. Install a C++ build toolchain. On Windows, use Visual Studio Build Tools with **Desktop development with C++**. On macOS, run `xcode-select --install`. On Debian or Ubuntu, install `build-essential`.
 3. Clone the repository and start OpenTally.
 
 ```sh
-git clone https://github.com/vrajkher/TallyPrimeonRust-Duckdb.git
-cd TallyPrimeonRust-Duckdb
+git clone https://github.com/vrajkher/OpenTally.git
+cd OpenTally
 cargo run --locked
 ```
 
 The first build compiles the bundled DuckDB library. When the app is running, open [http://127.0.0.1:3000](http://127.0.0.1:3000). Keep the terminal open while you work. Press **Ctrl+C** to stop the app.
+
+### Run with Docker Compose
+
+For an x64 Docker build, download libduckdb-linux-amd64.zip from [DuckDB 1.4.4](https://github.com/duckdb/duckdb/releases/tag/v1.4.4) into .kiri-cache/ in the checkout. Run docker compose up --build. The build verifies the archive checksum and runs the Rust tests. Open http://127.0.0.1:3000 after the service starts.
 
 ### Choose a book file, bind address or port
 

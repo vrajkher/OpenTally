@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    image: opentally-local:0.2.0
+    restart: unless-stopped
+    environment:
+      OPENTALLY_BIND_ADDR: 0.0.0.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - books:/data
+
+volumes:
+  books:

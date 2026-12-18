@@ -1,0 +1,14 @@
+name: opentally-rea100000
+services:
+  lab:
+    image: opentally-rea:100000-v5
+    environment:
+      OPENTALLY_BIND_ADDR: 0.0.0.0
+      OPENTALLY_DB: /data/test100000.duckdb
+    restart: unless-stopped
+    ports: ["127.0.0.1:3100:3000"]
+    volumes: ["labv5:/data"]
+volumes:
+  labv5:
+    external: true
+    name: opentally-rea100000_labv5

@@ -1,0 +1,9 @@
+**
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**
+!web/
+!web/**
+!.kiri-cache/
+!.kiri-cache/libduckdb-linux-amd64.zip

@@ -73,6 +73,8 @@ struct SourceLedger {
 
 #[derive(Deserialize)]
 struct SourceVoucher {
+    #[serde(default)]
+    inventory: Vec<Movement>,
     guid: String,
     source_revision: Option<i64>,
     code: String,
@@ -212,6 +214,7 @@ impl Store {
                 }
                 voucher.base_type = Some(base.into());
             }
+            let moves=std::mem::take(&mut voucher.inventory);
             let (kind, revision) = prepare_source(&ledgers, voucher)?;
             let amount = validate_postings(&revision.postings, &revision.status)
                 .map_err(|e| with_voucher_context(e, &revision.code))?;
@@ -219,8 +222,9 @@ impl Store {
                 total += amount;
             }
             summary.postings += revision.postings.len();
-            import_voucher(&tx, &guid, kind, &revision, &mut summary)?;
+            import_voucher(&tx, &guid, kind, &revision, &moves, &mut summary)?;
         }
+        crate::workbook::inventory(&tx, "9999-12-31")?;
         summary.debit_paise = total.to_string();
         summary.credit_paise = total.to_string();
         if request.commit {
@@ -582,6 +586,7 @@ fn import_voucher(
     guid: &str,
     kind: &str,
     doc: &Revision,
+    moves: &[Movement],
     summary: &mut ImportSummary,
 ) -> Result<(), StoreError> {
     let existing: Option<(i64, i32, String)> = tx
@@ -592,8 +597,13 @@ fn import_voucher(
         )
         .optional()?;
     let (id, version, action) = if let Some((id, version, saved_kind)) = existing {
+        let overridden:bool=tx.query_row("SELECT action='source override' FROM current_vouchers WHERE id=?",[id],|r|r.get(0))?;
+        if overridden{return Err(StoreError::Conflict(format!("{} {} has a local source override. Reconcile before importing.",doc.type_name,doc.code)))}
         let saved = read_revision(tx, id, version)?;
         if saved_kind == kind && saved == *doc {
+            let mut q=tx.prepare("SELECT item,unit,qty,value_paise FROM inventory_lines WHERE voucher_id=? AND revision=? ORDER BY ordinal")?;
+            let prior=q.query_map(params![id,version],|r|Ok(Movement{item:r.get(0)?,unit:r.get(1)?,qty:r.get(2)?,value_paise:r.get(3)?}))?.collect::<Result<Vec<_>,_>>()?;
+            if prior!=moves{return Err(StoreError::Conflict("Conflicting inventory revision".into()))}
             summary.duplicates += 1;
             return Ok(());
         }
@@ -630,8 +640,18 @@ fn import_voucher(
             action,
             reason: "Recorded from the supplied export",
         },
-    )
+    )?;
+    for (i,m) in moves.iter().enumerate(){
+        required_text(&m.item,"Item",200)?;
+        required_text(&m.unit,"Unit",40)?;
+        if m.qty==0 || m.value_paise<=0 {return Err(StoreError::Invalid("Invalid stock movement".into()))}
+        tx.execute("INSERT INTO inventory_lines VALUES (?,?,?,?,?,?,?)",params![id,version,i as i32,m.item,m.unit,m.qty,m.value_paise])?;
+    }
+    Ok(())
 }
+
+#[derive(Deserialize,PartialEq)]
+struct Movement{item:String,unit:String,qty:i64,value_paise:i64}
 
 fn with_voucher_context(error: StoreError, code: &str) -> StoreError {
     match error {
@@ -836,6 +856,7 @@ fn read_xml_voucher(
             StoreError::Invalid(format!("Voucher {code} has an invalid alteration ID."))
         })?;
     Ok(SourceVoucher {
+        inventory: vec![],
         guid: field(node, "GUID").into(),
         source_revision,
         code: code.into(),

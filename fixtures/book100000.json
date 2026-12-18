@@ -1,0 +1,309 @@
+{
+  "company": "REA TEST ONLY 20261217",
+  "opening_date": "2026-04-01",
+  "groups": [
+    {
+      "name": "Cash-in-Hand",
+      "parent": "Current Assets"
+    },
+    {
+      "name": "Capital Account"
+    },
+    {
+      "name": "Direct Expenses"
+    },
+    {
+      "name": "REA Costs",
+      "parent": "Indirect Expenses"
+    },
+    {
+      "name": "Sales Accounts"
+    },
+    {
+      "name": "Purchase Accounts"
+    },
+    {
+      "name": "Duties & Taxes",
+      "parent": "Current Liabilities"
+    },
+    {
+      "name": "Current Liabilities"
+    },
+    {
+      "name": "Current Assets"
+    },
+    {
+      "name": "Indirect Expenses"
+    }
+  ],
+  "ledgers": [
+    {
+      "name": "Cash",
+      "group": "Cash-in-Hand",
+      "opening": "0.00"
+    },
+    {
+      "name": "REA Test Capital",
+      "group": "Capital Account",
+      "opening": "0.00"
+    },
+    {
+      "name": "REA Basic",
+      "group": "Direct Expenses",
+      "opening": "0.00"
+    },
+    {
+      "name": "REA Wages",
+      "group": "REA Costs",
+      "opening": "0.00"
+    },
+    {
+      "name": "REA Sales",
+      "group": "Sales Accounts",
+      "opening": "0.00"
+    },
+    {
+      "name": "REA Purchase",
+      "group": "Purchase Accounts",
+      "opening": "0.00"
+    },
+    {
+      "name": "REA IGST",
+      "group": "Duties & Taxes",
+      "opening": "0.00"
+    },
+    {
+      "name": "REA Payable",
+      "group": "Current Liabilities",
+      "opening": "0.00"
+    }
+  ],
+  "vouchers": [
+    {
+      "guid": "536aa44f-e7a6-49c1-9e15-6539feae0225-00000001",
+      "source_revision": 4,
+      "type_name": "Receipt",
+      "code": "1",
+      "date": "2026-04-01",
+      "status": "posted",
+      "narration": "REA TEST ONLY SAVE A",
+      "inventory": [],
+      "postings": [
+        {
+          "ledger": "REA Test Capital",
+          "amount": "234.56",
+          "side": "credit",
+          "narration": "",
+          "allocations": []
+        },
+        {
+          "ledger": "Cash",
+          "amount": "234.56",
+          "side": "debit",
+          "narration": "",
+          "allocations": []
+        }
+      ]
+    },
+    {
+      "guid": "536aa44f-e7a6-49c1-9e15-6539feae0225-00000002",
+      "source_revision": 3,
+      "type_name": "Receipt",
+      "code": "2",
+      "date": "2026-04-01",
+      "status": "cancelled",
+      "narration": "REA TEST ONLY SAVE B",
+      "inventory": [],
+      "postings": []
+    },
+    {
+      "guid": "536aa44f-e7a6-49c1-9e15-6539feae0225-00000003",
+      "source_revision": 5,
+      "type_name": "Journal",
+      "code": "1",
+      "date": "2026-04-01",
+      "status": "posted",
+      "narration": "REA TEST ONLY cost allocation",
+      "inventory": [],
+      "postings": [
+        {
+          "ledger": "REA Wages",
+          "amount": "50.00",
+          "side": "debit",
+          "narration": "",
+          "allocations": [
+            {
+              "category": "Primary Cost Category",
+              "centre": "REA A",
+              "amount": "30.00"
+            },
+            {
+              "category": "Primary Cost Category",
+              "centre": "REA B",
+              "amount": "20.00"
+            }
+          ]
+        },
+        {
+          "ledger": "REA Payable",
+          "amount": "50.00",
+          "side": "credit",
+          "narration": "",
+          "allocations": []
+        }
+      ]
+    },
+    {
+      "guid": "536aa44f-e7a6-49c1-9e15-6539feae0225-00000004",
+      "source_revision": 6,
+      "type_name": "Purchase",
+      "code": "1",
+      "date": "2026-04-01",
+      "status": "posted",
+      "narration": "REA TEST ONLY lot 1",
+      "inventory": [
+        {
+          "item": "REA Widget",
+          "unit": "REApc",
+          "qty": 10,
+          "value_paise": 5000
+        }
+      ],
+      "postings": [
+        {
+          "ledger": "Cash",
+          "amount": "59.00",
+          "side": "credit",
+          "narration": "",
+          "allocations": []
+        },
+        {
+          "ledger": "REA Purchase",
+          "amount": "50.00",
+          "side": "debit",
+          "narration": "",
+          "allocations": []
+        },
+        {
+          "ledger": "REA IGST",
+          "amount": "9.00",
+          "side": "debit",
+          "narration": "",
+          "allocations": []
+        }
+      ]
+    },
+    {
+      "guid": "536aa44f-e7a6-49c1-9e15-6539feae0225-00000005",
+      "source_revision": 7,
+      "type_name": "Purchase",
+      "code": "2",
+      "date": "2026-04-02",
+      "status": "posted",
+      "narration": "REA TEST ONLY lot 2",
+      "inventory": [
+        {
+          "item": "REA Widget",
+          "unit": "REApc",
+          "qty": 10,
+          "value_paise": 7000
+        }
+      ],
+      "postings": [
+        {
+          "ledger": "Cash",
+          "amount": "82.60",
+          "side": "credit",
+          "narration": "",
+          "allocations": []
+        },
+        {
+          "ledger": "REA Purchase",
+          "amount": "70.00",
+          "side": "debit",
+          "narration": "",
+          "allocations": []
+        },
+        {
+          "ledger": "REA IGST",
+          "amount": "12.60",
+          "side": "debit",
+          "narration": "",
+          "allocations": []
+        }
+      ]
+    },
+    {
+      "guid": "536aa44f-e7a6-49c1-9e15-6539feae0225-00000006",
+      "source_revision": 8,
+      "type_name": "Sales",
+      "code": "1",
+      "date": "2026-05-01",
+      "status": "posted",
+      "narration": "REA TEST ONLY lot 3",
+      "inventory": [
+        {
+          "item": "REA Widget",
+          "unit": "REApc",
+          "qty": -12,
+          "value_paise": 12000
+        }
+      ],
+      "postings": [
+        {
+          "ledger": "Cash",
+          "amount": "141.60",
+          "side": "debit",
+          "narration": "",
+          "allocations": []
+        },
+        {
+          "ledger": "REA IGST",
+          "amount": "21.60",
+          "side": "credit",
+          "narration": "",
+          "allocations": []
+        },
+        {
+          "ledger": "REA Sales",
+          "amount": "120.00",
+          "side": "credit",
+          "narration": "",
+          "allocations": []
+        }
+      ]
+    },
+    {
+      "guid": "536aa44f-e7a6-49c1-9e15-6539feae0225-00000007",
+      "source_revision": 9,
+      "type_name": "Payroll",
+      "code": "1",
+      "date": "2026-05-01",
+      "status": "posted",
+      "narration": "",
+      "inventory": [],
+      "postings": [
+        {
+          "ledger": "Cash",
+          "amount": "10.00",
+          "side": "credit",
+          "narration": "",
+          "allocations": []
+        },
+        {
+          "ledger": "REA Basic",
+          "amount": "10.00",
+          "side": "debit",
+          "narration": "",
+          "allocations": [
+            {
+              "category": "Primary Cost Category",
+              "centre": "REA TEST EMPLOYEE",
+              "amount": "10.00"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

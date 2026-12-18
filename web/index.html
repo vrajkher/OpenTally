@@ -10,25 +10,24 @@
   <script src="/books.js" defer></script>
 </head>
 <body>
-  <aside class="sidebar">
-    <a class="brand" href="#entry">
-      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span>OpenTally</span>
-    </a>
-    <nav aria-label="Workspace">
-      <a class="nav-link active" href="#entry" data-section="entry"><i class="icon icon-voucher" aria-hidden="true"></i>Voucher entry</a>
-      <a class="nav-link" href="#register" data-section="register"><i class="icon icon-register" aria-hidden="true"></i>Day Book</a>
-      <a class="nav-link" href="#reports" data-section="reports">Reports</a>
-      <a class="nav-link" href="#data" data-section="data">Company &amp; import</a>
-      <a class="nav-link" href="#bank" data-section="bank">Bank reconciliation</a>
-      <button class="nav-link" id="manage-ledgers" type="button"><i class="icon icon-ledger" aria-hidden="true"></i>Ledgers</button>
-    </nav>
-    <div class="sidebar-footer"><span aria-hidden="true"></span>Local books</div>
-  </aside>
-
+<header class="strip"><a class="wordmark" href="/">OpenTally</a>
+<div><a class="goto" href="/#goto">G &nbsp; Go To</a>
+<a href="#data">Company &amp; Import</a><a href="#bank">Banking</a><a href="#reports">Reports</a></div><a href="/#day">Day Book ↗</a></header>
+<aside class="rail"><button id="change-date"><b>F2</b> Date</button><a href="#data"><b>F3</b> Company</a>
+<button id="manage-ledgers" type="button"><b>Alt+C</b> Ledgers</button>
+<button data-key="F4"><b>F4</b> Contra</button>
+<button data-key="F5"><b>F5</b> Payment</button>
+<button data-key="F6"><b>F6</b> Receipt</button>
+<button data-key="F7"><b>F7</b> Journal</button>
+<a href="/#Sales"><b>F8</b> Sales</a><a href="/#Purchase"><b>F9</b> Purchase</a>
+<a href="/#Payroll"><b>Ctrl+F4</b> Payroll</a>
+<a href="/#series"><b>U</b> Numbering</a><button id="toggle-mode"><b>H</b> Change Mode</button><button id="show-preview"><b>I</b> More Details</button><a href="#register">Voucher Register</a><a href="/#trial">Trial Balance</a>
+<a href="/#bs">Balance Sheet</a><a href="/#pl">Profit &amp; Loss</a><a href="/#stock">Stock Summary</a>
+</aside>
+<footer class="deskbar"><a href="/"><b>Esc</b> Gateway</a><a href="/#day"><b>K</b> Day Book</a><a href="#entry"><b>V</b> Vouchers</a><span id="commands"></span></footer>
   <main class="workspace">
     <div class="topbar">
-      <div id="book-name">Local book</div>
+      <b id="section-name"></b><div id="book-name">Local book</div>
       <span class="currency-label">INR <span>·</span> Indian rupee</span>
     </div>
 
@@ -46,7 +45,8 @@
                 <h2 id="voucher-form-title">New voucher</h2>
                 <p id="mode-description">Record money paid from cash or bank.</p>
               </div>
-              <span id="draft-status" class="draft-status">Draft</span>
+              <label id="account-series" hidden>Series <select name="series" disabled></select></label><label id="manual-box" hidden>Voucher number <input name="number" maxlength="90"></label>
+<span id="draft-status" class="draft-status">Draft</span>
             </div>
 
             <fieldset id="voucher-fields">
@@ -75,12 +75,8 @@
                 <fieldset id="cash-fields" class="cash-fields">
                   <legend class="sr-only">Cash or bank entry</legend>
                   <label class="field">
-                    <span>Amount</span>
-                    <span class="amount-input"><span aria-hidden="true">₹</span><input name="amount" inputmode="decimal" placeholder="0.00" maxlength="24" pattern="[0-9]+([.][0-9]{1,2})?" title="Enter a positive amount with up to two decimal places" required></span>
-                  </label>
-                  <label class="field">
-                    <span id="cash-label">Paid from</span>
-                    <select name="cash_ledger_id" required disabled><option value="">Loading ledgers…</option></select>
+                    <span id="cash-label">Account</span>
+                    <select name="cash_ledger_id" required disabled><option value="">Loading ledgers…</option></select><i id="current-balance"></i>
                   </label>
                   <div class="field">
                     <div class="field-heading">
@@ -89,6 +85,10 @@
                     </div>
                     <select name="other_ledger_id" id="party-ledger" required disabled><option value="">Loading ledgers…</option></select>
                   </div>
+                  <label class="field">
+                    <span>Amount</span>
+                    <span class="amount-input"><span aria-hidden="true">₹</span><input name="amount" inputmode="decimal" placeholder="0.00" maxlength="24" pattern="[0-9]+([.][0-9]{1,2})?" title="Enter a positive amount with up to two decimal places" required></span>
+                  </label>
                 </fieldset>
                 <fieldset id="journal-fields" class="field full journal-fields" hidden disabled>
                   <legend class="sr-only">Voucher postings</legend>
@@ -117,7 +117,7 @@
               <div class="form-actions">
                 <button class="button primary" id="save-voucher" type="submit" disabled>Save payment</button>
                 <button class="button plain" id="clear-voucher" type="button">Clear form</button>
-                <span class="save-shortcut"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span>
+                <span class="save-shortcut"><kbd>Ctrl</kbd> <kbd>A</kbd></span>
               </div>
             </fieldset>
             <p id="voucher-status" class="inline-status" role="status" hidden></p>
@@ -157,7 +157,7 @@
       <section id="register" class="paper register" aria-labelledby="register-title">
         <div class="card-heading register-heading">
           <div>
-            <h2 id="register-title">Day Book</h2>
+            <h2 id="register-title">Voucher Register</h2>
             <p id="register-count" aria-live="polite">Loading vouchers…</p>
           </div>
           <button class="button secondary" id="reload-register" type="button">Refresh</button>
@@ -166,7 +166,7 @@
         <form id="register-form" class="filters" aria-label="Filter vouchers">
           <label class="field filter-search"><span>Search</span><input type="search" name="q" placeholder="Voucher, ledger, or reference" maxlength="100"></label>
           <label class="field"><span>Type</span>
-            <select name="kind"><option value="">All vouchers</option><option value="payment">Payments</option><option value="receipt">Receipts</option><option value="journal">Journals</option><option value="contra">Contra</option><option value="other">Other imported types</option></select>
+            <select name="kind"><option value="">All vouchers</option><option value="payment">Payments</option><option value="receipt">Receipts</option><option value="journal">Journals</option><option value="contra">Contra</option><option value="other">Sales, purchase, payroll & other</option></select>
           </label>
           <label class="field"><span>From</span><input type="date" name="from" min="0001-01-01" max="9999-12-31"></label>
           <label class="field"><span>To</span><input type="date" name="to" min="0001-01-01" max="9999-12-31"></label>

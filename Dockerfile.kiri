@@ -1,0 +1,17 @@
+FROM opentally-local:build-cache AS build
+COPY Cargo.toml Cargo.lock ./
+COPY src/ src/
+COPY web/ web/
+RUN cargo test --offline --locked --no-default-features && cargo build --offline --locked --no-default-features
+
+FROM debian:bookworm-slim
+RUN groupadd --gid 10001 opentally && useradd --uid 10001 --gid 10001 --no-create-home opentally \
+    && install -d -o 10001 -g 10001 /data
+COPY --from=build /duckdb/libduckdb.so /usr/local/lib/
+RUN ldconfig
+COPY --from=build /src/target/debug/opentally /usr/local/bin/opentally
+ENV OPENTALLY_BIND_ADDR=0.0.0.0 OPENTALLY_DB=/data/vouchers.duckdb
+COPY --from=build /src/target/debug/ot /usr/local/bin/ot
+USER 10001:10001
+EXPOSE 3000
+ENTRYPOINT ["/usr/local/bin/opentally"]

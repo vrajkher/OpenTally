@@ -7,7 +7,7 @@
   "author": { "name": "OpenTally contributors" },
   "repository": {
     "type": "git",
-    "url": "https://github.com/vrajkher/TallyPrimeonRust-Duckdb"
+    "url": "https://github.com/vrajkher/OpenTally"
   },
   "license": "MIT",
   "server": {

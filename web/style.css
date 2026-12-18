@@ -346,3 +346,92 @@ dialog::backdrop { background: #10291fc2; }
   .detail-table :is(th, td) { padding-block: 8px; }
   .detail-table tr { break-inside: avoid; }
 }
+
+/* Match the Gateway palette and compact voucher layout. */
+:root { --canvas:#fff; --forest:#1e3030; --green:#24698f; --green-dark:#174665; --sage:#e3f2fb; --line:#a7c1d1; --radius:0; }
+.topbar { background:#337ba1; color:white; height:32px; }
+.topbar span, .topbar .currency-label {color:white}
+.sidebar {background:#1e3030}
+.sidebar .brand {font:italic bold 18px Georgia}
+.content {padding:14px}
+.page-heading h1 {font-size:23px;letter-spacing:0}
+.voucher-form,.preview,.register {padding:14px}
+.voucher-form {background:#e3f2fb}
+.paper {box-shadow:none}
+.type-button, .button, input, select, textarea {border-radius:1px}
+.type-button[aria-pressed=true], .sidebar .nav-link.active {background:#ffc14f;color:#122b39}
+input:focus, select:focus, textarea:focus {background:#fff5bc}
+
+/* Gateway frame shared by voucher, master, bank and import screens. */
+body {font:14px "Segoe UI",sans-serif;color:#142631}
+.strip,.deskbar,.rail,.topbar{position:fixed;z-index:4;left:0;right:0;display:flex;align-items:center}
+.strip{height:66px;top:0;background:#1e3030;color:white;justify-content:space-between;padding:0 18px}
+.strip div{text-align:center}.strip a{padding:4px 12px}
+.strip .wordmark{font:bold italic 27px Georgia;padding:0}
+.strip .goto{display:block;background:#deefff;color:#183852;width:270px;margin:3px auto;font-weight:600}
+.topbar{top:66px;min-height:24px;height:24px;padding:2px 10px;background:#337ba1;color:#fff;font-weight:600;font-size:14px}
+.rail,.deskbar{background:#d5eaf8;border:1px solid #adc7d8}
+.rail{top:90px;left:auto;width:156px;bottom:30px;flex-direction:column;overflow:auto}
+.rail button,.rail a,.deskbar a{background:none;border:none;text-align:left;color:inherit;padding:6px 10px}
+.rail button,.rail a{width:100%;border-bottom:2px solid white;min-height:34px}
+.rail b,.deskbar b{color:#034b90;margin-right:5px}
+.deskbar{bottom:0;height:30px;white-space:pre;overflow:auto}
+.deskbar a{border-right:2px solid white;margin-right:8px}
+.rail a:hover,.rail button:hover,.deskbar a:hover,.strip a:hover{background:#ffe5a2;color:#102834}
+.workspace{margin:0 156px 0 0;padding:90px 0 30px}
+.content{margin:0;max-width:none;padding:0}
+.content>section{margin:0;min-height:calc(100dvh - 120px)}
+.page-heading,.voucher-types{display:none}
+.entry-layout{gap:0;grid-template-columns:minmax(0,2fr) minmax(270px,1fr)}
+#entry,.preview,.voucher-form,dialog,#data,#bank{background:#e3f2fb}
+.paper,.entry-layout .paper{border:0;border-radius:0}
+.entry-layout .preview{border-left:1px solid #99b4c5;align-self:stretch}
+.card-heading,.dialog-heading{margin-bottom:12px;border-bottom:1px solid #adc7d8;padding-bottom:6px}
+.card-heading h2,.dialog-heading h2,h3{font-size:15px;letter-spacing:0}
+#voucher-form-title{background:#337ba1;color:white;padding:3px 12px;display:inline-block}
+.field input,.field textarea,.field select,select,.button,.draft-status{border-radius:0;font-size:14px}
+.field input,.field select{min-height:30px;padding:4px 7px;height:32px}
+.field textarea{min-height:38px}
+.button.primary{background:#ffc14f;color:#142631}
+.button.secondary{background:#cce2f2;color:#142631}
+th{background:#d9ebf6;color:#142631}th,td{padding:5px 10px}
+tbody tr:hover{background:#ffe5a2}
+dialog{border:1px solid #337ba1;border-radius:0}
+@media(max-width:760px){
+.strip{padding:0 5px}.strip .wordmark{font-size:18px}.strip .goto{width:auto}.strip a{padding:3px;font-size:12px}
+.workspace{margin:0;padding-top:125px}.rail{top:90px;width:100%;height:35px;flex-direction:row;white-space:nowrap}
+.rail button,.rail a{width:auto}.entry-layout{display:block}.currency-label{display:none}
+}
+@media print{.strip,.rail,.deskbar{display:none}.workspace{margin:0;padding:0}.topbar{position:static}}
+.field .amount-input input {padding-left:30px}.amount-input > span{top:6px}
+@media(min-width:761px){
+body{font:clamp(14px,1.04vw,20px) Arial,sans-serif;color:black}
+.topbar{background:#88bee2;color:black}.topbar span,.topbar .currency-label{color:black}
+.rail{background:#def1fc;padding:3px}
+.rail button,.rail a{background:white;color:black;font-size:14px;padding:5px;border:1px solid #c1d9e9;margin-bottom:2px;min-height:25px}
+.rail b{color:#3486c6}
+#entry,.voucher-form{background:#fffaf4}
+.entry-layout:not(.expanded){display:block}
+.entry-layout:not(.expanded) .preview{display:none}
+#voucher-form{padding:10px 5px}
+#voucher-form .card-heading{border:none;margin:0}
+#voucher-form-title{margin-left:-5px;min-width:120px;background:#2a67af;text-align:center}
+#mode-description,#draft-status,.voucher-form #compound-option,.voucher-form small{display:none}
+.voucher-form .form-grid{grid-template-columns:1fr 22%;gap:4px;align-items:start}
+#voucher-form .voucher-date{grid-row:1;grid-column:2;text-align:right;margin-top:-28px}
+#voucher-form .voucher-date span{display:none}
+#voucher-form .voucher-date input{text-align:right;font-weight:bold}
+#cash-fields>label:first-of-type{grid-column:1/-1;display:grid;grid-template-columns:120px minmax(220px,30%);align-items:center}
+#current-balance{grid-column:1/-1;color:#666}
+#cash-fields>.field:nth-of-type(2),#cash-fields>div.field{margin-top:2px;border-block-start:1px solid #bdbdbd}
+#cash-fields>div.field{padding-left:3vw}
+#cash-fields>label:last-child{text-align:right}
+#voucher-form .field span,#voucher-form .field label{color:black;font-size:1em}
+#voucher-form .field input,#voucher-form .field select,#voucher-form textarea{font:inherit;border:1px solid transparent;background:transparent;color:black;outline:none}
+#voucher-form .field :is(input,select,textarea):focus{background:#ffeab0;border-color:#51a0de}
+#voucher-form input[name=amount]{text-align:right}
+#voucher-form[data-entry=single] .form-grid>.field.full:has(input[name=reference]){margin-top:max(16px,calc(100dvh - 545px))}
+#voucher-form .form-grid>.field.full:has(input[name=reference]),#voucher-form .form-grid>.field.full:has(textarea){display:grid;grid-template-columns:110px 1fr;align-items:center}
+#voucher-form .form-actions{border-top:1px solid #b4cde0;margin-top:6px}
+.deskbar a{background:white;border-right:4px solid #b7dafa}
+}

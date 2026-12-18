@@ -30,8 +30,8 @@ const kindDescriptions = {
   journal: "Record an adjustment with balanced debit and credit lines.",
   contra: "Transfer money between your cash and bank accounts.",
 };
-const shortcutKinds = { F5: "payment", F6: "receipt", F7: "journal" };
-const maxJournalLines = 50;
+const shortcutKinds = { F4:"contra", F5: "payment", F6: "receipt", F7: "journal" };
+
 const ledgerKindNames = { cash: "Cash", bank: "Bank", general: "Party / income / expense" };
 
 let kind = "payment";
@@ -125,7 +125,7 @@ function updateJournalControls() {
     remove.setAttribute("aria-label", "Remove line " + number);
     remove.disabled = count <= 2;
   }
-  addLineButton.disabled = count >= maxJournalLines;
+  addLineButton.disabled = false;
 }
 
 function addJournalLine(side) {
@@ -218,11 +218,11 @@ function updateEntryMode() {
   byId("edit-fields").hidden = !editingVoucher;
   voucherForm.elements.edit_actor.required = Boolean(editingVoucher);
   voucherForm.elements.edit_reason.required = Boolean(editingVoucher);
-  byId("voucher-form-title").textContent = editingVoucher ? "Edit " + editingVoucher.code : "New voucher";
+  updateNumber();
   byId("clear-voucher").textContent = editingVoucher ? "Discard edit" : "Clear form";
   byId("mode-description").textContent = kindDescriptions[kind];
-  byId("cash-label").textContent = receipt ? "Received into" : "Paid from";
-  byId("party-label").textContent = receipt ? "Received from / income" : "Paid to / expense";
+  byId("cash-label").textContent="Account";
+  byId("party-label").textContent="Particulars";
   voucherForm.elements.reference.placeholder = kind === "journal" || kind === "contra"
     ? "Document or adjustment reference" : "Cheque, UTR, or document number";
   saveButton.textContent = editingVoucher ? "Save revision" : "Save " + kind;
@@ -253,6 +253,7 @@ function setLedgerChoices(select, options, selected, emptyLabel) {
 function showLedgers(preferredOther = otherSelect.value) {
   const cashLedgers = ledgers.filter((ledger) => ledger.kind !== "general");
   const otherLedgers = ledgers.filter((ledger) => ledger.kind === "general");
+  queueMicrotask(balanceNow);
   const defaultCash = cashLedgers.find((ledger) => ledger.kind === "cash") ?? cashLedgers[0];
 
   setLedgerChoices(cashSelect, cashLedgers, cashSelect.value || String(defaultCash?.id), "Select cash or bank");
@@ -419,7 +420,7 @@ function voucherButton(id, label) {
 function showVoucher(voucher) {
   displayedVoucher = voucher;
   byId("detail-title").textContent = (voucher.type_name ?? kindNames[voucher.kind]) + " " + voucher.code;
-  byId("start-cancellation").hidden = byId("edit-voucher").hidden = voucher.status !== "posted" || Boolean(voucher.source_guid);
+  byId("start-cancellation").hidden = byId("edit-voucher").hidden = voucher.status !== "posted" || Boolean(voucher.source_guid) || voucher.kind==="other";
   byId("cancel-voucher-form").hidden = true;
   byId("cancel-voucher-form").reset();
   byId("voucher-history").hidden = true;
@@ -699,6 +700,12 @@ ledgerDialog.addEventListener("cancel", (event) => {
 
 function updateNavigation() {
   const section = location.hash.slice(1) || "entry";
+  const titles={entry:"Accounting Voucher Creation",register:"Voucher Register",reports:"Accounting Reports",data:"Company and Import",bank:"Bank Reconciliation"};
+  const activeSection=Object.hasOwn(titles,section)?section:"entry";
+  for(const panel of document.querySelectorAll(".content > section"))panel.hidden=panel.id!==activeSection;
+  byId("section-name").textContent=titles[activeSection];
+  byId("commands").textContent=activeSection==="entry"?"Ctrl+A  Accept      Ctrl+Q  Discard":"";
+  window.scrollTo(0,0);
   for (const link of document.querySelectorAll("[data-section]")) {
     const active = link.dataset.section === section;
     link.classList.toggle("active", active);
@@ -708,12 +715,28 @@ function updateNavigation() {
 }
 
 document.addEventListener("keydown", (event) => {
-  if (ledgerDialog.open || detailDialog.open || savingVoucher || event.altKey) return;
+  if (ledgerDialog.open || detailDialog.open || savingVoucher) return;
+  if(event.altKey&&event.key.toLowerCase()==="g"){event.preventDefault();location.assign("/#goto");return}
+  if(event.altKey&&event.key.toLowerCase()==="c"){event.preventDefault();openLedgers();return}
+  if(event.altKey)return;
+  const inEntry=!byId("entry").hidden;
+  if (event.key==="Escape"){event.preventDefault();location.assign("/");return}
+  if(event.ctrlKey&&event.key==="F4"){event.preventDefault();location.assign("/#Payroll");return}
+  if(event.key==="F2"&&inEntry){event.preventDefault();dateField.focus();return}
+  if(event.key==="F8"||event.key==="F9"){event.preventDefault();location.assign(event.key==="F8"?"/#Sales":"/#Purchase");return}
+  if(inEntry&&event.ctrlKey&&event.key.toLowerCase()==="h"){event.preventDefault();byId("toggle-mode").click();return}
+  if(inEntry&&event.ctrlKey&&event.key.toLowerCase()==="q"){event.preventDefault();resetVoucher();location.assign("/");return}
+  if(inEntry&&event.ctrlKey&&event.key.toLowerCase()==="a"){event.preventDefault();if(!saveButton.disabled)voucherForm.requestSubmit();return}
+  if(inEntry&&event.key==="Enter"&&!event.ctrlKey&&!event.metaKey&&["INPUT","SELECT"].includes(event.target.tagName)&&voucherForm.contains(event.target)){
+    event.preventDefault();updatePreview()
+    const fields=[...voucherForm.querySelectorAll("input,select,textarea")].filter(el=>!el.matches(":disabled")&&el.getClientRects().length)
+    fields[fields.indexOf(event.target)+1]?.focus();return
+  }
   if (!event.ctrlKey && !event.metaKey && !event.shiftKey && Object.hasOwn(shortcutKinds, event.key)) {
     event.preventDefault();
     switchKind(shortcutKinds[event.key]);
     location.hash = "entry";
-    (isLineEntry() ? journalControl(journalLines.firstElementChild, "ledger") : amountField).focus();
+    (isLineEntry() ? journalControl(journalLines.firstElementChild, "ledger") : cashSelect).focus();
   } else if ((event.ctrlKey || event.metaKey) && event.key === "Enter"
       && voucherForm.contains(document.activeElement)) {
     event.preventDefault();
@@ -721,10 +744,75 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+let numberToken=0;
+async function updateNumber(){
+  const token=++numberToken;
+  const heading=byId("voucher-form-title");
+  const input=voucherForm.elements.number
+  byId("manual-box").hidden=true
+  input.disabled=true
+  input.required=false
+  const pick=voucherForm.elements.series
+  if(pick.dataset.kind!==kind){pick.replaceChildren();pick.dataset.kind=kind}
+  if(editingVoucher){pick.disabled=true;byId("account-series").hidden=true;heading.textContent=kindNames[kind]+" Alteration · No. "+editingVoucher.code;return}
+  heading.textContent=kindNames[kind];
+  try{
+    if(!dateField.value)return
+    const [numbers,p]=await Promise.all([api("/api/next-codes"),api("/api/series?kind="+kindNames[kind]+"&date="+dateField.value+"&series="+encodeURIComponent(pick.value))])
+    if(token!==numberToken)return
+    pick.replaceChildren(...p.names.map(n=>new Option(n,n)))
+    if(p.rule)pick.value=p.rule.series
+    pick.disabled=!p.names.length
+    byId("account-series").hidden=pick.disabled
+    const manual=p.rule&&p.rule.mode!=="automatic"
+    byId("manual-box").hidden=!manual
+    input.disabled=!manual
+    input.required=p.rule?.mode==="manual"
+    input.placeholder=p.number||"Required"
+    heading.textContent=kindNames[kind]+" · No. "+(p.rule?p.number:numbers[kind]);
+  }catch(error){status("voucher-status",error.message,true)}
+}
+document.querySelectorAll("[data-key]").forEach(button=>button.onclick=()=>{
+  if(editingVoucher||savingVoucher)return;
+  location.hash="entry";switchKind(shortcutKinds[button.dataset.key])
+})
 window.addEventListener("hashchange", updateNavigation);
 updateNavigation();
 dateField.value = localDate();
 resetJournalLines();
 updatePreview();
-loadLedgers().catch((error) => status("voucher-status", error.message, true));
+loadLedgers().then(async()=>{
+ const query=new URLSearchParams(location.search),id=query.get("edit")||query.get("cancel")
+ if(!id||!/^\d+$/.test(id)){
+  if(!byId("entry").hidden)(isLineEntry()?journalControl(journalLines.firstElementChild,"ledger"):cashSelect).focus();
+  return
+ }
+ const voucher=await api("/api/vouchers/"+id)
+ if(voucher.source_guid||voucher.kind==="other"||voucher.status!=="posted")return
+ showVoucher(voucher)
+ if(query.has("cancel"))byId("start-cancellation").click()
+ else editDisplayedVoucher()
+ history.replaceState(null,"","/desk#entry")
+}).catch((error) => status("voucher-status", error.message, true));
 void refreshRegister(1);
+
+const initialKind = new URLSearchParams(location.search).get("kind");
+if (Object.values(shortcutKinds).includes(initialKind)) switchKind(initialKind);
+updateNumber();
+byId("change-date").onclick=()=>{location.hash="entry";dateField.focus()}
+byId("toggle-mode").onclick=()=>{if(!editingVoucher&&["payment","receipt"].includes(kind))compoundCheckbox.click()}
+byId("show-preview").onclick=()=>document.querySelector(".entry-layout").classList.toggle("expanded")
+let balanceSerial=0
+async function balanceNow(){
+  const el=byId("current-balance"), id=Number(cashSelect.value),token=++balanceSerial
+  el.textContent="Current balance"
+  if(!dateField.value||!id)return
+  try{
+    const tb=await api("/api/reports/trial-balance?from="+dateField.value+"&to="+dateField.value)
+    const c=tb.rows.find(r=>r.ledger_id===id)?.closing_paise
+    if(token===balanceSerial)el.textContent="Current balance  "+(c==null?"—":money(BigInt(c)<0?-BigInt(c):BigInt(c))+(BigInt(c)<0?" Cr":" Dr"))
+  }catch{}
+}
+cashSelect.addEventListener("change",balanceNow)
+dateField.addEventListener("change",()=>{updateNumber();balanceNow()})
+voucherForm.elements.series.onchange=()=>{voucherForm.elements.number.value="";updateNumber()}
