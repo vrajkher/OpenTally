@@ -1,8 +1,29 @@
 # OpenTally
 
-OpenTally is a local accounting app built with Rust and DuckDB. It includes a browser app, a native Windows app and a command-line interface. You can use it on its own or connect ChatGPT and Claude to the same books through MCP.
+OpenTally helps you record payments, receipts, sales and other transactions. The Windows desktop app works offline and saves your books in a local DuckDB database.
 
-## Features
+## Start on Windows
+
+1. Download the **Windows x64 portable ZIP** and extract the whole folder. [OpenTally M6.6 downloads](https://github.com/vrajkher/OpenTally/releases/tag/vM6.6)
+2. Open the extracted folder and double-click `OpenTally.exe`. Keep `duckdb.dll` and `book100000.json` beside it. The build is unsigned and uses the Microsoft Visual C++ x64 runtime.
+3. At **Select Company**, press **Enter** to open the sample company. To start an empty test company, press **C**, enter a name and enter the year the books start in.
+
+## Record a payment
+
+1. At the Gateway, press **F5** for Payment. Use **F2** to change the date.
+2. Enter your expense ledger on the **Debit** side and type the amount. For practice in the sample company, select **REA Payable** and enter **100.00** to record a payment against that liability.
+3. Enter **Cash** on the **Credit** side for the same amount. **Ctrl+Left** selects Debit and **Ctrl+Right** selects Credit. Use **Insert** to add more ledger lines.
+4. Add a short note if needed and press **Ctrl+A** to save. The debit and credit totals must match.
+
+Press **K** at the Gateway to open **Day Book**. Select a voucher and press **Enter** to open it. For a correction, edit the entry, give a reason and press **Ctrl+A**. Press **T** at the Gateway to see the Trial Balance.
+
+## How it works
+
+A **ledger** is an account, such as Cash. A **voucher** records a transaction across one or more ledger lines on each side. Saving a voucher updates the Day Book and the ledger balances used by reports. A correction creates a new revision so you can see what changed. The sample company contains practice transactions. Each company has its own book under `%LOCALAPPDATA%\OpenTally-REA`.
+
+See the [Windows guide](WINDOWS-REA.md) for more shortcuts and voucher types.
+
+## Browser app and integrations
 
 - **Vouchers** for payments, receipts, journals and transfers between cash and bank accounts. Use multiple debit and credit lines, add references and narration, and review or print saved entries from the Day Book.
 - **Account setup and reports** with groups, ledgers, dated opening balances, Trial Balance, ledger statements and cost-centre reports.
@@ -58,7 +79,7 @@ $env:OPENTALLY_DB = "data/practice.duckdb"
 cargo run --locked
 ```
 
-## Record your first voucher
+## Record your first voucher in the browser
 
 1. Open **Company & import**, enter your company name, and select **Save company**.
 2. Open **Ledgers**, enter `Office Expenses`, select **Party / income / expense**, and click **Create ledger**. A new book already has **Cash** and **Bank** ledgers.
